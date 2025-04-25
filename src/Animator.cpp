@@ -1,0 +1,53 @@
+#include "Animator.h"
+
+Animator::Animator(GameObject& associated): Component(associated),
+    frameStart(0), frameEnd(0), frameTime(0), currentFrame(0), timeElapsed(0){}
+
+void Animator::Update(float dt) {
+    if(frameTime != 0){
+        timeElapsed++;
+    }
+    if(timeElapsed >  frameTime){
+        currentFrame++;
+        timeElapsed-=frameTime;
+        if(currentFrame > frameEnd){
+        currentFrame = frameStart;
+        }
+
+        SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
+        spriteRenderer->SetFrame(currentFrame);
+    }
+
+
+
+}
+void Animator::Render() {}
+
+bool Animator::Is(const char* type) const {
+    return strcmp(type, "Animator")==0;
+}
+
+void Animator::SetAnimation(const char* name) {
+    auto it = animations.find(name);
+    if (it != animations.end()) {
+        frameStart = it->second.frameStart;
+        frameEnd = it->second.frameEnd;
+        frameTime = it->second.frameTime;
+        currentFrame = frameStart;
+        timeElapsed = 0;
+        SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
+        if (spriteRenderer != nullptr) {
+            spriteRenderer->SetFrame(currentFrame);
+        }
+    }
+}
+
+
+
+void Animator::AddAnimation(const char* name, Animation anim){
+    auto it = animations.find(name);
+    if (it == animations.end()) {
+        animations[name] = anim;
+    }
+
+};
