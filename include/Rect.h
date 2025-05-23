@@ -9,13 +9,13 @@ public:
 
     // Construtores
     Rect();
-    Rect(float x, float y, float w, float h);
+    Rect(float, float, float, float);
 
-    Rect operator+(const Vec2& vec) const;
-    Rect operator-(const Vec2& vec) const;
+    Rect operator+(const Vec2&) const;
+    Rect operator-(const Vec2&) const;
     Vec2 Center() const;
-    float DistanceTo(const Rect& other) const;
-    bool Contains(const Vec2& point) const;
+    float DistanceTo(const Rect&) const;
+    bool Contains(const Vec2&) const;
 };
 
 #endif

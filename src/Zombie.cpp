@@ -13,12 +13,14 @@ Zombie::Zombie(GameObject& associated, int hp): Component(associated), hitpoints
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "Resources/img/Enemy.png", 3, 2);
     associated.AddComponent(spriteRenderer);
-    
+    zombieSound = new Sound("Resources/audio/Dead.wav");
 }
 
 void Zombie::Damage(int damage){
+    if (hitpoints <= 0) return;
     hitpoints -= damage;
     if (hitpoints <= 0) {
+        zombieSound->Play();
         Animator* anim = dynamic_cast<Animator*>(associated.GetComponent("Animator"));
         anim->SetAnimation("dead");
     }   
@@ -26,7 +28,6 @@ void Zombie::Damage(int damage){
 
 void Zombie::Update(float dt)  {
     Damage(1);
-    Animator* anim = dynamic_cast<Animator*>(associated.GetComponent("Animator"));
 }
 
 void Zombie::Render() {

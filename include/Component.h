@@ -13,9 +13,9 @@ class Component {
         virtual ~Component() {};
 
         // Métodos virtuais
-        virtual void Update(float dt) = 0;
+        virtual void Update(float) = 0;
         virtual void Render() = 0;
-        virtual bool Is(const char* type) const = 0;
+        virtual bool Is(const char*) const = 0;
     
 };
 

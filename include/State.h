@@ -30,6 +30,7 @@ class State {
 
         ~State();
         void AddObject(GameObject*);
+        void EspecialZombie();
 };
 
 #endif

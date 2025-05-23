@@ -8,7 +8,7 @@ class Animation{
     float frameTime;
 
     Animation();
-    Animation(int frameStart, int frameEnd, float frameTime);
+    Animation(int, int, float);
     
 };
 

@@ -24,7 +24,7 @@ class Sprite {
         Sprite(const char*, int frameCountW = 1, int frameCountH = 1);
         ~Sprite();
         void Open(const char*);
-        void SetClip(int x, int y, int w, int h);
+        void SetClip(int, int, int, int);
         void Render(int, int, int, int);
         int GetWidth();
         int GetHeight();

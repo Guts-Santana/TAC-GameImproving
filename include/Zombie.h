@@ -2,10 +2,13 @@
 #define ZOMBIE_H
 
 #include "Component.h"
+#include "Sound.h"
+
 
 class Zombie : public Component {
     private:
         int hitpoints;
+        Sound* zombieSound;
 
     public:
         Zombie(GameObject& associated, int hp);

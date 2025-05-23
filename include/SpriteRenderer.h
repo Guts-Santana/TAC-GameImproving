@@ -13,7 +13,7 @@ class SpriteRenderer: public Component{
         SpriteRenderer(GameObject&, const char*, int = 1, int = 1);
         void Open(const char*);
         void SetFrameCount(int, int);
-        void Update(float dt) override;
+        void Update(float) override;
         void Render() override;
         bool Is(const char*) const override;
         void SetFrame(int);

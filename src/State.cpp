@@ -1,11 +1,11 @@
 #include "State.h"
+#include "TileMap.h"
+#include "TileSet.h"
 #include <iostream>
 
 State::State(): music("Resources/audio/BGM.wav"), quitRequested(false) {
-    music.Play(-1);
-}
+    TileSet* tileSet = new TileSet(64, 64, "Resources/img/Tileset.png");
 
-void State::LoadAssets(){
     //BackGround
     GameObject* bgObject = new GameObject();
     bgObject->box = Rect(0, 0, 1200, 900);
@@ -13,12 +13,22 @@ void State::LoadAssets(){
     bgObject->AddComponent(bgSprite);
     AddObject(bgObject);
 
-    //Zombie
-    GameObject* zombieObject = new GameObject();
-    zombieObject->box = Rect(600, 450, 100, 100);
-    Zombie* zombieSprite = new Zombie(*zombieObject, 150);
-    zombieObject->AddComponent(zombieSprite);
-    AddObject(zombieObject);
+    // Cria o GameObject do mapa
+    GameObject* mapObject = new GameObject();
+    mapObject->box = Rect(0, 0, 0, 0);
+
+    // Adiciona o TileMap como componente
+    TileMap* tileMap = new TileMap(*mapObject, "Resources/map/map.txt", tileSet);
+    mapObject->AddComponent(tileMap);
+
+    // Adiciona o GameObject do mapa ao array de objetos
+    AddObject(mapObject);
+    music.Play(-1);
+}
+
+void State::LoadAssets(){
+
+    EspecialZombie();
 
 }
 
@@ -31,7 +41,7 @@ void State::Update(float dt){
     // Remove objetos mortos
     for (size_t i = 0; i < objectArray.size(); ) {
         if (objectArray[i]->IsDead()) {
-            delete &objectArray[i];
+            //delete objectArray[i];
             objectArray.erase(objectArray.begin() + i);
         } 
         else
@@ -54,13 +64,51 @@ bool State::QuitRequested(){
 }
 
 State::~State(){
-    for(size_t i = 0; i < objectArray.size();i++){
-        delete &objectArray[i];
-    }
+    // for(size_t i = 0; i < objectArray.size();i++){
+    //     delete &objectArray[i];
+    // }
     objectArray.clear();
 }
 
 void State::AddObject(GameObject* go){
-    objectArray.emplace_back(go);
+    objectArray.emplace_back(std::unique_ptr<GameObject>(go)); // Adiciona o objeto ao vetor de objetos
 }
 
+
+void State::EspecialZombie() {
+
+    int linhas = 12;
+    int colunas = 16;
+
+    int zombieMap[linhas][colunas] = {
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 
+    };
+
+    int width = 1200/colunas;
+    int height = 900/linhas;
+
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j < width; j++) {
+            if (zombieMap[i][j] == 1) {
+                int x = j * width;
+                int y = i * height;
+                GameObject* zombieObject = new GameObject();
+                zombieObject->box = Rect(x, y, 100, 100);
+                Zombie* zombieSprite = new Zombie(*zombieObject, 100);
+                zombieObject->AddComponent(zombieSprite);
+                AddObject(zombieObject);
+            }
+        }
+    }
+}

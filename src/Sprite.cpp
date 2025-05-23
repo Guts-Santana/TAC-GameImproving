@@ -15,9 +15,7 @@ Sprite::Sprite(const char* file, int frameCountW, int frameCoutH):
     Open(file);
 }
 
-Sprite::~Sprite(){
-    SDL_DestroyTexture(texture);
-}
+Sprite::~Sprite(){}
 
 void Sprite::Open(const char* file){
     if (texture != nullptr){

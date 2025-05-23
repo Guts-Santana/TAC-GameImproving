@@ -17,13 +17,13 @@ class GameObject {
         GameObject();
         ~GameObject();
 
-        void Update(float dt);
+        void Update(float);
         void Render();
         bool IsDead() const;
         void RequestDelete();
         void AddComponent(Component*);
         void RemoveComponent(Component*);
-        Component* GetComponent(const char* type);
+        Component* GetComponent(const char*);
 
 };
 #endif

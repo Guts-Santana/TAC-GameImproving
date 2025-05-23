@@ -16,7 +16,7 @@ class Game{
         SDL_Renderer* renderer;
         State* state;
         
-        Game(const char* title, int width, int height);   
+        Game(const char*, int, int);   
 
     public:
         ~Game();
