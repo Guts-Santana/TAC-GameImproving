@@ -20,6 +20,8 @@ class Sprite {
 
 
     public:
+        bool cameraFollower;
+
         Sprite();
         Sprite(const char*, int frameCountW = 1, int frameCountH = 1);
         ~Sprite();

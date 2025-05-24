@@ -1,6 +1,8 @@
 #include "State.h"
 #include "TileMap.h"
 #include "TileSet.h"
+#include "InputManager.h"
+#include "Camera.h"
 #include <iostream>
 
 State::State(): music("Resources/audio/BGM.wav"), quitRequested(false) {
@@ -10,6 +12,7 @@ State::State(): music("Resources/audio/BGM.wav"), quitRequested(false) {
     GameObject* bgObject = new GameObject();
     bgObject->box = Rect(0, 0, 1200, 900);
     SpriteRenderer* bgSprite = new SpriteRenderer(*bgObject, "Resources/img/Background.png");
+    bgSprite->SetCameraFollower(true);
     bgObject->AddComponent(bgSprite);
     AddObject(bgObject);
 
@@ -33,6 +36,23 @@ void State::LoadAssets(){
 }
 
 void State::Update(float dt){
+    Camera::Update(dt);
+    InputManager& input = InputManager::GetInstance();
+
+    // Checa ESC ou evento de quit
+    if (input.KeyPress(SDLK_ESCAPE) || input.QuitRequested()) {
+        quitRequested = true;
+    }
+
+    if (input.KeyPress(SDLK_SPACE)) {
+        int mouseX = input.GetMouseX() + (int)Camera::pos.x;
+        int mouseY = input.GetMouseY() + (int)Camera::pos.y;
+        GameObject* zombieObject = new GameObject();
+        zombieObject->box = Rect(mouseX, mouseY, 100, 100);
+        Zombie* zombieSprite = new Zombie(*zombieObject, 100);
+        zombieObject->AddComponent(zombieSprite);
+        AddObject(zombieObject);
+    }
 
     for (size_t i = 0; i < objectArray.size(); i++) {
         objectArray[i]->Update(dt); // Chama o método Update de cada GameObject

@@ -16,14 +16,23 @@ class Game{
         SDL_Renderer* renderer;
         State* state;
         
-        Game(const char*, int, int);   
+        Game(const char*, int, int); 
+        
+        int frameStart;
+        float dt;
+        void CalculateDeltaTime();
+
 
     public:
         ~Game();
         static Game& GetInstance();
         State& GetState();
         SDL_Renderer* GetRenderer();
+        SDL_Window* GetWindow();
+
         void Run();
+
+        float GetDeltaTime();
 };
 
 #endif

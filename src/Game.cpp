@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "InputManager.h"
 #include <iostream>
 
 using namespace std;
@@ -65,6 +66,10 @@ SDL_Renderer* Game::GetRenderer(){
     return renderer;
 }
 
+SDL_Window* Game::GetWindow(){
+    return window;
+}
+
 Game::~Game(){
     delete state;
     Mix_CloseAudio();
@@ -78,12 +83,23 @@ Game::~Game(){
 void Game::Run(){
     state->LoadAssets();
     while(!state->QuitRequested()){
-        state->Update(0);
+        CalculateDeltaTime();
+        InputManager::GetInstance().Update();
+        state->Update(GetDeltaTime());
         state->Render();
-
         SDL_RenderPresent(renderer);
         SDL_Delay(33);
     }
 }
 
+
+void Game::CalculateDeltaTime() {
+    int currentTicks = SDL_GetTicks();
+    dt = (currentTicks - frameStart) / 1000.0f; // em segundos
+    frameStart = currentTicks;
+}
+
+float Game::GetDeltaTime() {
+    return dt;
+}
 

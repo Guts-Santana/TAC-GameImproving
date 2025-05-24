@@ -18,6 +18,7 @@ class SpriteRenderer: public Component{
         bool Is(const char*) const override;
         void SetFrame(int);
 
+        void SetCameraFollower(bool);
 };
 
 #endif

@@ -31,3 +31,7 @@ void SpriteRenderer::Render() {
 bool SpriteRenderer::Is(const char* type) const {
     return (strcmp(type, "SpriteRenderer")==0);
 }
+
+void SpriteRenderer::SetCameraFollower(bool cameraFollower){
+    sprite.cameraFollower = cameraFollower;
+}

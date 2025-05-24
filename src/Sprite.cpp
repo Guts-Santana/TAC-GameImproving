@@ -1,17 +1,20 @@
 #include "Sprite.h"
 #include "Game.h"
+#include "Camera.h"
 
 #include <iostream>
 using namespace std;
 
 Sprite::Sprite(){
     texture = nullptr;
+    cameraFollower = false;
 }
 
 Sprite::Sprite(const char* file, int frameCountW, int frameCoutH):
     frameCountW(frameCountW), frameCountH(frameCoutH)
 {
     texture = nullptr;
+    cameraFollower = false;
     Open(file);
 }
 
@@ -43,7 +46,13 @@ void Sprite::SetClip(int x, int y, int w, int h){
 }
 
 void Sprite::Render(int x, int y, int w, int h){
-    SDL_Rect rect = {x, y, w, h};
+    int renderX = x;
+    int renderY = y;
+    if (!cameraFollower) {
+        renderX -= (int)Camera::pos.x;
+        renderY -= (int)Camera::pos.y;
+    }
+    SDL_Rect rect = {renderX, renderY, w, h};
     SDL_Renderer* renderer = Game::GetInstance().GetRenderer();
     SDL_RenderCopy(renderer, texture, &clipRect, &rect);
 }

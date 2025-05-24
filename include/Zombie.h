@@ -3,12 +3,18 @@
 
 #include "Component.h"
 #include "Sound.h"
+#include "Timer.h"
+
 
 
 class Zombie : public Component {
     private:
         int hitpoints;
         Sound* zombieSound;
+        Sound* damageSound;
+        Timer hitTimer;
+        Timer deathTimer;
+        bool hit;
 
     public:
         Zombie(GameObject& associated, int hp);
