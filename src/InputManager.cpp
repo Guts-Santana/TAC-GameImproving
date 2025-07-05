@@ -4,6 +4,7 @@
 #define INCLUDE_SDL_MIXER
 
 #include "SDL_include.h"
+#include <iostream>
 
 InputManager::InputManager() : mouseX(0),
     mouseY(0),

@@ -7,6 +7,7 @@
 class SpriteRenderer: public Component{
     private:
         Sprite sprite;
+        float angle;
 
     public:
         SpriteRenderer(GameObject&);
@@ -16,9 +17,14 @@ class SpriteRenderer: public Component{
         void Update(float) override;
         void Render() override;
         bool Is(const char*) const override;
-        void SetFrame(int);
+        //void SetFrame(int);
 
         void SetCameraFollower(bool);
+
+        void SetScale(float, float);
+        void SetFrame(int, SDL_RendererFlip=SDL_FLIP_NONE);
+        void SetAngle(float);
+        void SetFlip(SDL_RendererFlip);
 };
 
 #endif

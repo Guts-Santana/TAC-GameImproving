@@ -6,6 +6,7 @@
 #define INCLUDE_SDL_MIXER
 
 #include "SDL_include.h"
+#include "Vec2.h"
 
 
 class Sprite {
@@ -18,6 +19,10 @@ class Sprite {
         int frameCountW;
         int frameCountH;
 
+        SDL_RendererFlip flip;
+        Vec2 scale;
+        float angle;
+
 
     public:
         bool cameraFollower;
@@ -27,12 +32,17 @@ class Sprite {
         ~Sprite();
         void Open(const char*);
         void SetClip(int, int, int, int);
-        void Render(int, int, int, int);
+        void Render(int, int, int, int,float=1);
         int GetWidth();
         int GetHeight();
         bool IsOpen();
-        void SetFrame(int);
+        void SetFrame(int, SDL_RendererFlip = SDL_FLIP_NONE);
         void SetFrameCount(int, int);
+
+        void SetScale(float, float);
+        Vec2 GetScale();
+        void SetFlip(SDL_RendererFlip flip);
+        void SetAngle(float angle);
 };
 
 #endif

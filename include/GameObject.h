@@ -11,9 +11,11 @@ class GameObject {
     private:
         std::vector<Component*> components;
         bool isDead;
+        bool started;
 
     public:
         Rect box;
+        double angleDeg;
         GameObject();
         ~GameObject();
 
@@ -24,6 +26,8 @@ class GameObject {
         void AddComponent(Component*);
         void RemoveComponent(Component*);
         Component* GetComponent(const char*);
+
+        void Start();
 
 };
 #endif

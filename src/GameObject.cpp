@@ -1,6 +1,6 @@
 #include "../include/GameObject.h"
 
-GameObject::GameObject() : isDead(false) {
+GameObject::GameObject() : isDead(false) , started(false), angleDeg(0) {
     box = Rect(0, 0, 0, 0);
 }
 
@@ -31,7 +31,11 @@ void GameObject::RequestDelete() {
 }
 
 void GameObject::AddComponent(Component* component) {
+
     components.push_back(component);
+    if (started) {
+        component->Start();
+    }
 }
 
 void GameObject::RemoveComponent(Component* component) {
@@ -43,9 +47,18 @@ void GameObject::RemoveComponent(Component* component) {
 
 Component* GameObject::GetComponent(const char* type) {
     for (size_t i = 0;i < components.size(); i++) {
-        if (components[i]->Is(type)) { // Compare the type
-            return components[i]; // Return the matching component
+        if (components[i]->Is(type)) {
+            return components[i];
         }
     }
-    return nullptr; // Return nullptr if no matching component is found
+    return nullptr; 
+}
+
+void GameObject::Start() {
+    if (!started) {
+        for (size_t i = 0; i < components.size(); i++) {
+            components[i]->Start();
+        }
+        started = true;
+    }
 }

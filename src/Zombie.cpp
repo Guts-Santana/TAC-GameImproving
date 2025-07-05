@@ -7,7 +7,7 @@
 
 Zombie::Zombie(GameObject& associated, int hp): Component(associated), hitpoints(hp), hit(false){
     Animator* anim = new Animator(associated);
-    anim->AddAnimation("walking", Animation(0,3, 0.1));
+    anim->AddAnimation("walking", Animation(0,3, 0.2));
     anim->AddAnimation("dead", Animation(5,5,0));
     anim->AddAnimation("hit", Animation(4,4,0));
 

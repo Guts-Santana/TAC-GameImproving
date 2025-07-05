@@ -3,9 +3,10 @@
 #include "TileSet.h"
 #include "InputManager.h"
 #include "Camera.h"
+#include "Character.h"
 #include <iostream>
 
-State::State(): music("Resources/audio/BGM.wav"), quitRequested(false) {
+State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(false) {
     TileSet* tileSet = new TileSet(64, 64, "Resources/img/Tileset.png");
 
     //BackGround
@@ -27,11 +28,18 @@ State::State(): music("Resources/audio/BGM.wav"), quitRequested(false) {
     // Adiciona o GameObject do mapa ao array de objetos
     AddObject(mapObject);
     music.Play(-1);
+
+    GameObject* characterObject = new GameObject();
+    characterObject->box = Rect(1280, 1280, 100, 100);
+    Character* characterSprite = new Character(*characterObject, "Character", 100); // Pass only characterObject if that's the correct constructor
+    characterObject->AddComponent(characterSprite);
+    AddObject(characterObject);
+    Camera::Follow(characterObject);
 }
 
 void State::LoadAssets(){
 
-    EspecialZombie();
+    EspecialZombie(0, 0);
 
 }
 
@@ -77,6 +85,7 @@ void State::Render(){
     for (size_t i = 0; i < objectArray.size(); i++) {
         objectArray[i]->Render();
     }
+
 }
 
 bool State::QuitRequested(){
@@ -90,45 +99,42 @@ State::~State(){
     objectArray.clear();
 }
 
-void State::AddObject(GameObject* go){
-    objectArray.emplace_back(std::unique_ptr<GameObject>(go)); // Adiciona o objeto ao vetor de objetos
+std::weak_ptr<GameObject> State::AddObject(GameObject* go){
+    std::shared_ptr<GameObject> sharedPtr(go);
+    objectArray.push_back(sharedPtr);
+    if (started) {
+        go->Start(); // Inicia o GameObject se o estado já tiver iniciado
+    }
+    return std::weak_ptr<GameObject>(sharedPtr);
+}
+
+void State::Start() {
+    if (!started) {
+        LoadAssets();
+        for (size_t i = 0; i < objectArray.size(); i++) {
+            objectArray[i]->Start();
+        }
+        started = true;
+    }
+}
+
+std::weak_ptr<GameObject> State::GetObjectPrt(GameObject* go) {
+    for (const auto& obj : objectArray) {
+        if (obj.get() == go) {
+            return std::weak_ptr<GameObject>(obj);
+        }
+    }
+    std::cout << "GameObject not found in State" << std::endl;
+    return std::weak_ptr<GameObject>();
 }
 
 
-void State::EspecialZombie() {
 
-    int linhas = 12;
-    int colunas = 16;
+void State::EspecialZombie(int x, int y) {
 
-    int zombieMap[linhas][colunas] = {
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},    
-        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, 
-    };
-
-    int width = 1200/colunas;
-    int height = 900/linhas;
-
-    for (int i = 0; i < height; i++) {
-        for (int j = 0; j < width; j++) {
-            if (zombieMap[i][j] == 1) {
-                int x = j * width;
-                int y = i * height;
-                GameObject* zombieObject = new GameObject();
-                zombieObject->box = Rect(x, y, 100, 100);
-                Zombie* zombieSprite = new Zombie(*zombieObject, 100);
-                zombieObject->AddComponent(zombieSprite);
-                AddObject(zombieObject);
-            }
-        }
-    }
+    GameObject* zombieObject = new GameObject();
+    zombieObject->box = Rect(x, y, 300, 300);
+    Zombie* zombieSprite = new Zombie(*zombieObject, 300);
+    zombieObject->AddComponent(zombieSprite);
+    AddObject(zombieObject);
 }

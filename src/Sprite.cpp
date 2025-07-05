@@ -11,7 +11,8 @@ Sprite::Sprite(){
 }
 
 Sprite::Sprite(const char* file, int frameCountW, int frameCoutH):
-    frameCountW(frameCountW), frameCountH(frameCoutH)
+    frameCountW(frameCountW), frameCountH(frameCoutH), scale(1,1), 
+    flip(SDL_FLIP_NONE), angle(0)
 {
     texture = nullptr;
     cameraFollower = false;
@@ -45,24 +46,24 @@ void Sprite::SetClip(int x, int y, int w, int h){
 
 }
 
-void Sprite::Render(int x, int y, int w, int h){
+void Sprite::Render(int x, int y, int w, int h,float zoom){
     int renderX = x;
     int renderY = y;
     if (!cameraFollower) {
         renderX -= (int)Camera::pos.x;
         renderY -= (int)Camera::pos.y;
     }
-    SDL_Rect rect = {renderX, renderY, w, h};
+    SDL_Rect rect = {renderX, renderY, (int)((float)w*zoom), (int)((float)h*zoom)};
     SDL_Renderer* renderer = Game::GetInstance().GetRenderer();
-    SDL_RenderCopy(renderer, texture, &clipRect, &rect);
+    SDL_RenderCopyEx(renderer, texture, &clipRect, &rect, angle, nullptr, flip);
 }
 
 int Sprite::GetWidth(){
-    return width/frameCountW;
+    return (width/frameCountW)*scale.x;
 }
 
 int Sprite::GetHeight(){
-    return height/frameCountH;
+    return (height/frameCountH)*scale.y;
 }
 
 bool Sprite::IsOpen(){
@@ -71,20 +72,18 @@ bool Sprite::IsOpen(){
     return false;
 }
 
-void Sprite::SetFrame(int frame){
-    // Calcula a largura e altura de cada frame
+void Sprite::SetFrame(int frame, SDL_RendererFlip flip){
     int frameWidth = width / frameCountW;
     int frameHeight = height / frameCountH;
 
-    // Calcula o índice da linha (y) e da coluna (x) do frame
-    int row = frame / frameCountW; // Número de linhas a pular
-    int col = frame % frameCountW; // Número de colunas a pular
+    
+    int row = frame / frameCountW;
+    int col = frame % frameCountW; 
 
-    // Calcula o ponto de início do frame
     int x = col * frameWidth;
     int y = row * frameHeight;
 
-    // Verifica se o frame está dentro do espaço da imagem
+    
     if (x + frameWidth <= width && y + frameHeight <= height) {
         SetClip(x, y, frameWidth, frameHeight); // Define o recorte
     } else {
@@ -95,4 +94,21 @@ void Sprite::SetFrame(int frame){
 void Sprite::SetFrameCount(int frameCountW, int FrameCountH){
     this->frameCountW = frameCountW;
     this->frameCountH = frameCountH;
+}
+
+void Sprite::SetScale(float x, float y){
+    scale = Vec2(x,y);
+
+}
+
+Vec2 Sprite::GetScale(){
+    return scale;
+}
+
+void Sprite::SetFlip(SDL_RendererFlip flip){
+    this->flip=flip;
+}
+
+void Sprite::SetAngle(float angle){
+    this->angle=angle;
 }

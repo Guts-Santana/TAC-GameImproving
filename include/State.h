@@ -19,7 +19,8 @@ class State {
     private:
         Music music;
         bool quitRequested;
-        std::vector<std::unique_ptr<GameObject>> objectArray;
+        bool started;
+        std::vector<std::shared_ptr<GameObject>> objectArray;
     
     public:
         State();
@@ -29,8 +30,11 @@ class State {
         void Render();
 
         ~State();
-        void AddObject(GameObject*);
-        void EspecialZombie();
+        void EspecialZombie(int, int);
+
+        void Start();
+        std::weak_ptr<GameObject> AddObject(GameObject* go);
+        std::weak_ptr<GameObject> GetObjectPrt(GameObject* go);
 };
 
 #endif

@@ -16,6 +16,7 @@ class Component {
         virtual void Update(float) = 0;
         virtual void Render() = 0;
         virtual bool Is(const char*) const = 0;
+        virtual void Start() {};
     
 };
 

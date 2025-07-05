@@ -28,6 +28,9 @@ bool Animator::Is(const char* type) const {
 }
 
 void Animator::SetAnimation(const char* name) {
+    if (currentAnimation == name) return;
+
+    currentAnimation = name;
     auto it = animations.find(name);
     if (it != animations.end()) {
         frameStart = it->second.frameStart;

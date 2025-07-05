@@ -1,13 +1,19 @@
 #ifndef ANIMATOR_H
 #define ANIMATOR_H
 
+#define INCLUDE_SDL
+#define INCLUDE_SDL_IMAGE
+#define INCLUDE_SDL_MIXER
+
+#include "SDL_include.h"
+
 #include "Component.h"
 #include "GameObject.h"
 #include "Animation.h"
 #include "SpriteRenderer.h"
 #include <iostream>
 #include <unordered_map>
-#include <string>
+
 
 class Animator : public Component {
 
@@ -18,6 +24,7 @@ class Animator : public Component {
         float frameTime;
         int currentFrame;
         float timeElapsed;
+        const char* currentAnimation;
 
     public:
         Animator(GameObject&);

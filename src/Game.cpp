@@ -81,7 +81,7 @@ Game::~Game(){
 }
 
 void Game::Run(){
-    state->LoadAssets();
+    state->Start();
     while(!state->QuitRequested()){
         CalculateDeltaTime();
         InputManager::GetInstance().Update();
