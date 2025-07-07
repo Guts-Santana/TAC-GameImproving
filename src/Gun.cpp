@@ -5,28 +5,14 @@
 Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character):
 Component(associated), character(character){
     Animator* anim = new Animator(associated);
+    anim->AddAnimation("reloading_invertido", Animation(1,5, 0.2,SDL_FLIP_VERTICAL));
+    anim->AddAnimation("idle_invertido", Animation(5,5,0,SDL_FLIP_VERTICAL));
     anim->AddAnimation("reloading", Animation(1,5, 0.2));
-    anim->AddAnimation("idle", Animation(5,5,0));
+    anim->AddAnimation("idle_normal", Animation(5,5,0));
 
-    anim->SetAnimation("idle");
+    anim->SetAnimation("idle_normal");
     associated.AddComponent(anim);
-
-    SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "Resources/img/Gun.png", 3, 2);
-    associated.AddComponent(spriteRenderer);
-
-    shotSound = new Sound("Resources/audio/Range.wav");
-    reloadSound = new Sound("Resources/audio/PumpAction.mp3");
-
-}
-
-Gun::Gun(GameObject& associated):
-Component(associated){
-    Animator* anim = new Animator(associated);
-    anim->AddAnimation("reloading", Animation(3,5, 0.2));
-    anim->AddAnimation("idle", Animation(0,2,0.2));
-
-    anim->SetAnimation("idle");
-    associated.AddComponent(anim);
+    cooldown = 0;
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "Resources/img/Gun.png", 3, 2);
     associated.AddComponent(spriteRenderer);
@@ -38,15 +24,25 @@ Component(associated){
 
 void Gun::Update(float dt) {
     
+    Animator* anim = dynamic_cast<Animator*>(associated.GetComponent("Animator"));
+
     if (cooldown > 0) {
         cdTimer.Update(dt);
-        if (cdTimer.Get() >= cooldown) {
+        if (cdTimer.Get() >= cooldown){
             cooldown = 0;
-            Animator* anim = dynamic_cast<Animator*>(associated.GetComponent("Animator"));
-            if (anim) {
-                anim->SetAnimation("idle");
-            }
         }
+        else{
+            if (angle > M_PI/2 || angle < -M_PI/2)
+                anim->SetAnimation("reloading_invertido");
+            else
+                anim->SetAnimation("reloading");
+        }
+    }
+    if(cooldown==0){
+        if (angle > M_PI/2 || angle < -M_PI/2)
+            anim->SetAnimation("idle_invertido");
+        else
+            anim->SetAnimation("idle_normal");
     }
 
     if (auto characterPtr = character.lock()) {
@@ -58,8 +54,8 @@ void Gun::Update(float dt) {
     if (!character_ptr){
         associated.RequestDelete();
     }
-    
-
+    SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
+    spriteRenderer->SetAngle(angle);
 }
 
 void Gun::Render() {
@@ -74,15 +70,9 @@ void Gun::Shoot(Vec2 target) {
 
     cooldown = 1;//a ser definido
     cdTimer.Restart();
-
-    Animator* anim = dynamic_cast<Animator*>(associated.GetComponent("Animator"));
-    if (anim) {
-        anim->SetAnimation("reloading");
-    }
-
     shotSound->Play();
     //std::cout << "target " << target.x+Camera::pos.x-associated.box.x << " " << target.y+Camera::pos.y-associated.box.y << std::endl;
-    Vec2 direction = target-associated.box.Center();
+    Vec2 direction = target;
     //direction.Normalize();
     
     GameObject* bulletObj = new GameObject();

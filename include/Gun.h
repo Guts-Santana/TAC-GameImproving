@@ -23,6 +23,7 @@ class Gun : public Component {
         void Render() override;
         bool Is(const char* type) const override;
         void Shoot(Vec2 target);
+        float angle;
 
     private:
         Sound* shotSound;
@@ -30,7 +31,6 @@ class Gun : public Component {
         int cooldown;
         Timer cdTimer;
         std::weak_ptr<GameObject> character;
-        float angle;
 };
 
 #endif

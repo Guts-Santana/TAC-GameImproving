@@ -11,8 +11,8 @@ Sprite::Sprite(){
 }
 
 Sprite::Sprite(const char* file, int frameCountW, int frameCoutH):
-    frameCountW(frameCountW), frameCountH(frameCoutH), scale(1,1), 
-    flip(SDL_FLIP_NONE), angle(0)
+    frameCountW(frameCountW), frameCountH(frameCoutH), flip(SDL_FLIP_NONE), 
+    scale(1,1), angle(0)
 {
     texture = nullptr;
     cameraFollower = false;

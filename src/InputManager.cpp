@@ -8,8 +8,8 @@
 
 InputManager::InputManager() : mouseX(0),
     mouseY(0),
-    updateCounter(0),
-    quitRequested(false)
+    quitRequested(false),
+    updateCounter(0)
 {
     for(int i = 0; i < 6; i++) {
         mouseState[i] = false;

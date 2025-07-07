@@ -1,17 +1,18 @@
 #ifndef PLAYER_CONTROLLER
 #define PLAYER_CONTROLLER
 
+#include "Character.h"
 #include "Component.h"
 
 class PlayerController : public Component{
         
     public:
-        PlayerController();
+        PlayerController(GameObject& associated);
         ~PlayerController();
-        void Start();
-        void Update(float dt);
-        void Render();
-        bool Is(const char* type) const;
+        void Start() override;
+        void Update(float dt) override;
+        void Render() override;
+        bool Is(const char* type) const override;
 
 };
 

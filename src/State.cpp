@@ -4,6 +4,7 @@
 #include "InputManager.h"
 #include "Camera.h"
 #include "Character.h"
+#include "PlayerController.h"
 #include <iostream>
 
 State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(false) {
@@ -29,12 +30,14 @@ State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(
     AddObject(mapObject);
     music.Play(-1);
 
-    GameObject* characterObject = new GameObject();
-    characterObject->box = Rect(1280, 1280, 100, 100);
-    Character* characterSprite = new Character(*characterObject, "Character", 100); // Pass only characterObject if that's the correct constructor
-    characterObject->AddComponent(characterSprite);
-    AddObject(characterObject);
-    Camera::Follow(characterObject);
+    // GameObject* characterObject = new GameObject();
+    // characterObject->box = Rect(1280, 1280, 100, 100);
+    // Character* characterSprite = new Character(*characterObject, "Character", 100);
+    // characterObject->AddComponent(characterSprite);
+    // PlayerController* playerControllerObj = new PlayerController(*characterObject);
+    // characterObject->AddComponent(playerControllerObj);
+    // AddObject(characterObject);
+    // Camera::Follow(characterObject);
 }
 
 void State::LoadAssets(){

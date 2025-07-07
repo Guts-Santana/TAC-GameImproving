@@ -25,6 +25,7 @@ class Animator : public Component {
         int currentFrame;
         float timeElapsed;
         const char* currentAnimation;
+        SDL_RendererFlip flip;
 
     public:
         Animator(GameObject&);

@@ -16,7 +16,10 @@ class Animation{
 
     Animation();
     //Animation(int, int, float);
-    Animation(int, int, float, SDL_RendererFlip = SDL_FLIP_NONE);
+    Animation(int, int, float, SDL_RendererFlip flip = SDL_FLIP_NONE);
+    void SetFlip(SDL_RendererFlip flip) {
+        this->flip = flip;
+    };
 };
 
 #endif

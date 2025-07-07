@@ -46,8 +46,8 @@ void SpriteRenderer::SetScale(float x, float y){
     associated.box.w = sprite.GetWidth();
     associated.box.h = sprite.GetHeight();
 
-    associated.box.x = center.x - associated.box.w / 2;
-    associated.box.y = center.y - associated.box.h / 2;
+    associated.box.x = center.x;
+    associated.box.y = center.y;
 }
 
 void SpriteRenderer::SetAngle(float angle){

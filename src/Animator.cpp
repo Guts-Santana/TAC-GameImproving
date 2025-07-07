@@ -1,7 +1,7 @@
 #include "Animator.h"
 
 Animator::Animator(GameObject& associated): Component(associated),
-    frameStart(0), frameEnd(0), frameTime(0), currentFrame(0), timeElapsed(0){}
+    frameStart(0), frameEnd(0), frameTime(0), currentFrame(0), timeElapsed(0), flip(SDL_FLIP_NONE){}
 
 void Animator::Update(float dt) {
     if(frameTime != 0){
@@ -11,11 +11,11 @@ void Animator::Update(float dt) {
         currentFrame++;
         timeElapsed-=frameTime;
         if(currentFrame > frameEnd){
-        currentFrame = frameStart;
+            currentFrame = frameStart;
         }
 
         SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
-        spriteRenderer->SetFrame(currentFrame);
+        spriteRenderer->SetFrame(currentFrame, flip);
     }
 
 
@@ -29,7 +29,6 @@ bool Animator::Is(const char* type) const {
 
 void Animator::SetAnimation(const char* name) {
     if (currentAnimation == name) return;
-
     currentAnimation = name;
     auto it = animations.find(name);
     if (it != animations.end()) {
@@ -38,9 +37,11 @@ void Animator::SetAnimation(const char* name) {
         frameTime = it->second.frameTime;
         currentFrame = frameStart;
         timeElapsed = 0;
+        if (strcmp(name, "idle")!=0)
+            flip = it->second.flip;
         SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
         if (spriteRenderer != nullptr) {
-            spriteRenderer->SetFrame(currentFrame);
+            spriteRenderer->SetFrame(currentFrame, flip);
         }
     }
 }

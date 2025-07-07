@@ -1,5 +1,6 @@
 #include "TileMap.h"
 #include "GameObject.h"
+#include "Camera.h"
 #include <iostream>
 
 TileMap::TileMap(GameObject& associated, const char* file, TileSet* tileSetPtr)
@@ -45,19 +46,24 @@ int& TileMap::At(int x, int y, int z) {
 
 void TileMap::Render() {
     for (int layer = 0; layer < mapDepth; ++layer) {
-        RenderLayer(layer);
+        float parallax=1.0;
+        if (layer==0)
+            parallax=0.4;
+        else if(layer==1)
+            parallax=0;
+        RenderLayer(layer, parallax);
     }
 }
 
 
-void TileMap::RenderLayer(int layer) {
+void TileMap::RenderLayer(int layer, float parallax) {
     if (tileSet){
         for (int y = 0; y < mapHeight; ++y) {
             for (int x = 0; x < mapWidth; ++x) {
                 int tileIndex = At(x, y, layer);
                 if (tileIndex >= 0) {
-                    float posicaoX = associated.box.x + x * tileSet->GetTileWidth();
-                    float posicaoY = associated.box.y + y * tileSet->GetTileHeight();
+                    float posicaoX = associated.box.x + x * tileSet->GetTileWidth() - Camera::pos.x*parallax;
+                    float posicaoY = associated.box.y + y * tileSet->GetTileHeight() - Camera::pos.y*parallax;
                     tileSet->RenderTile(tileIndex, posicaoX, posicaoY);
                 }
             }

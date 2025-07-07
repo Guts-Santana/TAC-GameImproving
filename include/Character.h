@@ -29,7 +29,6 @@ class Character : public Component {
         };
 
     private:
-        std::weak_ptr<GameObject> gun;
         std::queue<Command> taskQueue;
         Vec2 speed;
         int hp;
@@ -46,7 +45,8 @@ class Character : public Component {
         void Start() override;
         void Issue(Command task);
         void GunAngle(Vec2 target);
-        Character* player;
+        static Character* player;
+        std::weak_ptr<GameObject> gun;
     
 };
 

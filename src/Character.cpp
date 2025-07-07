@@ -9,12 +9,17 @@
 #include "Camera.h"
 #include <SDL2/SDL.h>
 
+
+Character* Character::player = nullptr;
 Character::Character(GameObject& associated, const char* sprite, int hp)
     : Component(associated), speed(0, 0), hp(hp) {
+    if (player==nullptr)
+        player=this;
 
     linearSpeed = 200.0f; // Velocidade linear do personagem
     Animator* anim = new Animator(associated);
-    anim->AddAnimation("walking", Animation(0,5, 0.2));
+    anim->AddAnimation("walking_left", Animation(0,5, 0.2,SDL_FLIP_HORIZONTAL));
+    anim->AddAnimation("walking_right", Animation(0,5, 0.2));
     anim->AddAnimation("dead", Animation(10,11,0.2));
     anim->AddAnimation("idle", Animation(6,9,0.2));
 
@@ -50,46 +55,15 @@ void Character::Update(float dt) {
         return;
     }
 
-    InputManager& input = InputManager::GetInstance();
+    Animator* anim = static_cast<Animator*>(associated.GetComponent("Animator"));
 
-    Vec2 center = associated.box.Center();
-    float offset = 1.0f;
-    SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
-
-
-    if (input.IsKeyDown(SDLK_w)) {
-        center.y -= offset;
-        if (center.y < offset*speed.y)
-            center.y = 0;
-    }
-    if (input.IsKeyDown(SDLK_s)) {
-        center.y += offset;
-    }
-    if (input.IsKeyDown(SDLK_a)) {
-        spriteRenderer->SetFlip(SDL_FLIP_HORIZONTAL);
-        center.x -= offset;
-        if (center.x < offset*speed.x)
-            center.x = 0;
-    }
-    if (input.IsKeyDown(SDLK_d)) {
-        spriteRenderer->SetFlip(SDL_FLIP_NONE);
-        center.x += offset;
-        
-    }
-    Issue(Command(Command::MOVE, center.x, center.y));
-    Vec2 target = Vec2(input.GetMouseX()+Camera::pos.x, input.GetMouseY()+Camera::pos.y);
-    GunAngle(target);
-
-    if (input.MousePress(LEFT_MOUSE_BUTTON)) {
-        Issue(Command(Command::SHOOT,target.x, target.y));
-    }
     if (taskQueue.empty()) {
         speed = Vec2(0, 0);
     } else {
         Command task = taskQueue.front();
         taskQueue.pop();
         if (task.type == Command::MOVE) {
-            speed = center - associated.box.Center();
+            speed = task.pos;
             speed.Normalize();
             speed = speed * linearSpeed;
             
@@ -100,6 +74,7 @@ void Character::Update(float dt) {
                 if (gunComponent) {
                     gunComponent->Shoot(target);
 
+
                 }
             }
         }
@@ -108,10 +83,14 @@ void Character::Update(float dt) {
     associated.box.x += speed.x * dt;
     associated.box.y += speed.y * dt;
 
-    Animator* anim = static_cast<Animator*>(associated.GetComponent("Animator"));
+    
     if (anim) {
         if (speed.Magnitude() > 0.1f) {
-            anim->SetAnimation("walking");
+            if (speed.x < 0)
+                anim->SetAnimation("walking_left");
+            else
+                anim->SetAnimation("walking_right");
+
         } else {
             anim->SetAnimation("idle");
         }
@@ -129,18 +108,4 @@ void Character::Issue(Command task) {
     if (task.type == Command::MOVE || task.type == Command::SHOOT) {
         taskQueue.push(task);
     }
-}
-
-void Character::GunAngle(Vec2 target){
-    target = target - associated.box.Center();
-    SpriteRenderer* spriteRendererGun = dynamic_cast<SpriteRenderer*>(gun.lock()->GetComponent("SpriteRenderer"));
-    spriteRendererGun->SetAngle(target.Angle());
-    if (target.Angle() > M_PI/2 || target.Angle() < -M_PI/2)
-    {
-        spriteRendererGun->SetFlip(SDL_FLIP_VERTICAL);
-    }
-    else{
-        spriteRendererGun->SetFlip(SDL_FLIP_NONE);
-    }
-    
 }

@@ -21,13 +21,13 @@ class TileMap : public Component {
         void SetTileSet(TileSet*);
         int& At(int x, int y, int z = 0);
         void Render() override;
-        void RenderLayer(int);
+        void RenderLayer(int, float);
         int GetWidth() const;
         int GetHeight() const;
         int GetDepth() const;
 
         void Update(float) override {}
-        bool Is(const char* type) const override{}
+        bool Is(const char* type) const override{return (strcmp(type, "TileMap") == 0);}
 
 };
 
