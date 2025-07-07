@@ -30,14 +30,14 @@ State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(
     AddObject(mapObject);
     music.Play(-1);
 
-    // GameObject* characterObject = new GameObject();
-    // characterObject->box = Rect(1280, 1280, 100, 100);
-    // Character* characterSprite = new Character(*characterObject, "Character", 100);
-    // characterObject->AddComponent(characterSprite);
-    // PlayerController* playerControllerObj = new PlayerController(*characterObject);
-    // characterObject->AddComponent(playerControllerObj);
-    // AddObject(characterObject);
-    // Camera::Follow(characterObject);
+    GameObject* characterObject = new GameObject();
+    characterObject->box = Rect(1280, 1280, 100, 100);
+    Character* characterSprite = new Character(*characterObject, "Character", 100);
+    characterObject->AddComponent(characterSprite);
+    PlayerController* playerControllerObj = new PlayerController(*characterObject);
+    characterObject->AddComponent(playerControllerObj);
+    AddObject(characterObject);
+    Camera::Follow(characterObject);
 }
 
 void State::LoadAssets(){
