@@ -85,8 +85,28 @@ void State::Update(float dt){
 }
 
 void State::Render(){
-    for (size_t i = 0; i < objectArray.size(); i++) {
-        objectArray[i]->Render();
+    std::vector<std::shared_ptr<GameObject>> ordered;
+    std::vector<std::shared_ptr<GameObject>> unordered;
+
+    for (const auto& obj : objectArray) {
+        if (obj->GetComponent("Character") || obj->GetComponent("Zombie")
+        || obj->GetComponent("Gun") || obj->GetComponent("Bullet")) {
+            ordered.push_back(obj);
+        } else {
+            unordered.push_back(obj);
+        }
+    }
+    std::sort(ordered.begin(), ordered.end(),
+        [](const std::shared_ptr<GameObject>& a, const std::shared_ptr<GameObject>& b) {
+            return (a->box.Center().y) < (b->box.Center().y);
+        });
+
+    for (size_t i = 0; i < unordered.size(); i++) {
+        unordered[i]->Render();
+    }
+
+    for (size_t i = 0; i < ordered.size(); i++) {
+        ordered[i]->Render();
     }
 
 }
