@@ -25,7 +25,8 @@ void PlayerController::Update(float dt){
         center.x += offset;
     }
 
-    Character::player->Issue(Character::Command(Character::Command::MOVE,center.x,center.y));
+    if (center.Magnitude() > 0)
+        Character::player->Issue(Character::Command(Character::Command::MOVE,center.x,center.y));
 
     Vec2 target = Vec2(input.GetMouseX()+Camera::pos.x, input.GetMouseY()+Camera::pos.y);
     target= target - associated.box.Center();
