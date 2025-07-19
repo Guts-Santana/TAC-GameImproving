@@ -35,6 +35,8 @@ class State {
         void Start();
         std::weak_ptr<GameObject> AddObject(GameObject* go);
         std::weak_ptr<GameObject> GetObjectPrt(GameObject* go);
+
+        bool IsColliding(Rect&, Rect&);
 };
 
 #endif

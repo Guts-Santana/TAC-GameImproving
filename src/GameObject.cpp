@@ -62,3 +62,9 @@ void GameObject::Start() {
         started = true;
     }
 }
+
+void GameObject::NotifyCollision(GameObject& other) {
+    for (const auto& component : components) {
+        component->NotifyCollision(other);
+    }
+}

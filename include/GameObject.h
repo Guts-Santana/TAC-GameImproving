@@ -28,6 +28,8 @@ class GameObject {
         Component* GetComponent(const char*);
 
         void Start();
+        void NotifyCollision(GameObject& other);
+        
 
 };
 #endif

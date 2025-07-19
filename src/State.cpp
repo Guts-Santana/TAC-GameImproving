@@ -5,6 +5,8 @@
 #include "Camera.h"
 #include "Character.h"
 #include "PlayerController.h"
+#include "Collider.h"
+#include "WaveSpawner.h"
 #include <iostream>
 
 State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(false) {
@@ -32,17 +34,21 @@ State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(
 
     GameObject* characterObject = new GameObject();
     characterObject->box = Rect(1280, 1280, 100, 100);
-    Character* characterSprite = new Character(*characterObject, "Character", 100);
+    Character* characterSprite = new Character(*characterObject, "Resources/img/Player.png", 100, 400);
     characterObject->AddComponent(characterSprite);
     PlayerController* playerControllerObj = new PlayerController(*characterObject);
     characterObject->AddComponent(playerControllerObj);
     AddObject(characterObject);
     Camera::Follow(characterObject);
+
+
+    GameObject* waveObject = new GameObject();
+    WaveSpawner* waveSpawner = new WaveSpawner(*waveObject);
+    waveObject->AddComponent(waveSpawner);
+    AddObject(waveObject);
 }
 
 void State::LoadAssets(){
-
-    EspecialZombie(0, 0);
 
 }
 
@@ -82,6 +88,24 @@ void State::Update(float dt){
     if(SDL_QuitRequested())
         quitRequested = true;
 
+
+    for (size_t i = 0; i < objectArray.size(); ++i) {
+    if (objectArray[i]->GetComponent("Collider") == nullptr)
+        continue;
+
+    for (size_t j = i + 1; j < objectArray.size(); ++j) {
+        if (objectArray[j]->GetComponent("Collider") == nullptr) 
+            continue;
+
+        if (IsColliding(objectArray[i]->box, objectArray[j]->box)) {
+            objectArray[j]->NotifyCollision(*objectArray[i]);
+            objectArray[i]->NotifyCollision(*objectArray[j]);
+        }
+        
+            
+    
+        }
+    }
 }
 
 void State::Render(){
@@ -160,4 +184,13 @@ void State::EspecialZombie(int x, int y) {
     Zombie* zombieSprite = new Zombie(*zombieObject, 300);
     zombieObject->AddComponent(zombieSprite);
     AddObject(zombieObject);
+}
+
+
+
+bool State::IsColliding(Rect& boxA,Rect& boxB) {
+    return boxA.x < boxB.x + boxB.w &&
+           boxA.x + boxA.w > boxB.x &&
+           boxA.y < boxB.y + boxB.h &&
+           boxA.y + boxA.h > boxB.y;
 }

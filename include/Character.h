@@ -34,9 +34,14 @@ class Character : public Component {
         int hp;
         Timer deathTimer;
         float linearSpeed;
+        Sound* hitSound;
+        Sound* deathSound;
+        float cooldown;
+        Timer cdTimer;
+
 
     public:
-        Character(GameObject& associated, const char* sprite, int hp);
+        Character(GameObject& associated, const char* sprite, int hp, float speed);
         ~Character();
 
         void Update(float dt) override;
@@ -48,6 +53,11 @@ class Character : public Component {
         static Character* player;
         std::weak_ptr<GameObject> gun;
     
+        void NotifyCollision(GameObject& other)override;
+
+        int GetLife();
+        void Damage(int damage);
+        static Vec2 GetPlayer();
 };
 
 

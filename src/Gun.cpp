@@ -20,6 +20,7 @@ Component(associated), character(character){
     shotSound = new Sound("Resources/audio/Range.wav");
     reloadSound = new Sound("Resources/audio/PumpAction.mp3");
 
+    Damage=35;
 }
 
 void Gun::Update(float dt) {
@@ -77,7 +78,18 @@ void Gun::Shoot(Vec2 target) {
     
     GameObject* bulletObj = new GameObject();
     bulletObj->box = Rect(associated.box.x, associated.box.y, 20, 36);
-    Bullet* bullet = new Bullet(*bulletObj, direction.Angle(), 100, 1, 1000);
-    bulletObj->AddComponent(bullet);
+    if (character.lock()->GetComponent("Character") == Character::player) {
+        Bullet* bullet = new Bullet(*bulletObj, direction.Angle(), 300, Damage, 1000, false);
+        bulletObj->AddComponent(bullet);
+
+    } else {
+        Bullet* bullet = new Bullet(*bulletObj, direction.Angle(), 300, Damage, 1000, true);
+        bulletObj->AddComponent(bullet);
+
+    }
     Game::GetInstance().GetState().AddObject(bulletObj);
+}
+
+void Gun::SetDamage(float multiplier){
+    Damage = (int) ((float)Damage * multiplier);
 }

@@ -15,13 +15,20 @@ class Zombie : public Component {
         Timer hitTimer;
         Timer deathTimer;
         bool hit;
+        int damage;
+        static int zombieCount;
 
     public:
-        Zombie(GameObject& associated, int hp);
+        Zombie(GameObject& associated, int hp, int damage=20);
         void Update(float dt) override;
         void Render() override;
         bool Is(const char* type) const override;
         void Damage(int damage);
+        int GetLife();
+        void NotifyCollision(GameObject& other);
+        int InflictsDamage();
+        static int GetQuantity();
+
 };
 
 

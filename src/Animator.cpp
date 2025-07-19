@@ -37,7 +37,7 @@ void Animator::SetAnimation(const char* name) {
         frameTime = it->second.frameTime;
         currentFrame = frameStart;
         timeElapsed = 0;
-        if (strcmp(name, "idle")!=0)
+        if (strcmp(name, "idle")!=0 && strcmp(name, "dead")!=0 && strcmp(name, "hit")!=0)
             flip = it->second.flip;
         SpriteRenderer* spriteRenderer = dynamic_cast<SpriteRenderer*>(associated.GetComponent("SpriteRenderer"));
         if (spriteRenderer != nullptr) {

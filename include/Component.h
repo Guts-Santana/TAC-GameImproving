@@ -17,6 +17,7 @@ class Component {
         virtual void Render() = 0;
         virtual bool Is(const char*) const = 0;
         virtual void Start() {};
+        virtual void NotifyCollision(GameObject& other){};
     
 };
 

@@ -1,9 +1,11 @@
 #include "Bullet.h"
 #include "Animator.h"
-#include "math.h"
+#include <cmath>
+#include "Collider.h"
+#include "Character.h"
 
-Bullet::Bullet(GameObject& associated, float angle, float speed, int damage, float maxDistance)
-    : Component(associated){
+Bullet::Bullet(GameObject& associated, float angle, float speed, int damage, float maxDistance, bool targetsPlayer)
+    : Component(associated), targetsPlayer(targetsPlayer){
 
     SpriteRenderer* spriteRenderer = new SpriteRenderer(associated, "Resources/img/Bullet.png", 1, 1);
     spriteRenderer->SetAngle(angle+M_PI/2);
@@ -16,6 +18,8 @@ Bullet::Bullet(GameObject& associated, float angle, float speed, int damage, flo
     anim->AddAnimation("idle", Animation(0,0, 0));
     anim->SetAnimation("idle");
     associated.AddComponent(anim);
+    Collider* collider = new Collider(associated);
+    associated.AddComponent(collider);
 }
 
 
@@ -36,6 +40,30 @@ bool Bullet::Is(const char* type) const {
     return (strcmp(type, "Bullet") == 0);
 }
 
-int Bullet::GetDamage() {
+int Bullet::InflictsDamage() {
     return damage;
+}
+
+void Bullet::NotifyCollision(GameObject& other){
+    if (other.GetComponent("Zombie") || other.GetComponent("Character")) {
+        Character* character_ptr = dynamic_cast<Character*>(other.GetComponent("Character"));
+        if (character_ptr != nullptr){
+            if(character_ptr == Character::player && targetsPlayer) {
+                associated.RequestDelete();
+            } else if (character_ptr != Character::player && !targetsPlayer) {
+                associated.RequestDelete();
+            }
+        } 
+        if (!character_ptr)
+            associated.RequestDelete();
+        else if (targetsPlayer)
+        {
+            if (character_ptr == Character::player) {
+                associated.RequestDelete();
+            }
+            
+        }
+        
+        
+    }
 }
