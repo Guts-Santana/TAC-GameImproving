@@ -116,7 +116,11 @@ void Character::Update(float dt) {
 
     associated.box.x += speed.x * dt;
     associated.box.y += speed.y * dt;
-
+    if (knockbackTimer.Get() < knockbackDuration) {
+        knockbackTimer.Update(dt);
+        associated.box.x += knockback.x * dt;
+        associated.box.y += knockback.y * dt;
+    }
     
     if (anim) {
         if (speed.Magnitude() > 0.1f) {
@@ -160,6 +164,7 @@ void Character::NotifyCollision(GameObject& other){
         Character* character_ptr = dynamic_cast<Character*>(associated.GetComponent("Character"));
         if(zombie_ptr != nullptr && character_ptr == Character::player) {
             Damage(zombie_ptr->InflictsDamage());
+            ApplyKnockback(zombie_ptr->GetAssociated().box.Center());
             hitSound->Play();
         }
         else if (zombie_ptr != nullptr && character_ptr != Character::player) {
@@ -168,11 +173,14 @@ void Character::NotifyCollision(GameObject& other){
             if (bullet_ptr->targetsPlayer){
                 if (character_ptr != nullptr && character_ptr == Character::player){
                     Damage(bullet_ptr->InflictsDamage());
+                    ApplyKnockback(bullet_ptr->GetAssociated().box.Center());
+
                     hitSound->Play();
                 }
             }
             else if (bullet_ptr->targetsPlayer == false && character_ptr != Character::player){
                 Damage(bullet_ptr->InflictsDamage());
+                ApplyKnockback(bullet_ptr->GetAssociated().box.Center());
                 hitSound->Play();
             }
         }
@@ -209,4 +217,11 @@ void Character::Damage(int damage){
 
 Vec2 Character::GetPlayer(){
     return player->associated.box.Center();
+}
+
+void Character::ApplyKnockback(Vec2 source) {
+    Vec2 dir = associated.box.Center() - source; // direção contrária do ataque
+    dir.Normalize();
+    knockback = dir * knockbackForce;
+    knockbackTimer.Restart();
 }

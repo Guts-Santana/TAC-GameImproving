@@ -20,6 +20,8 @@ public:
     bool Is(const char* type) const override;
     void NotifyCollision(GameObject& other) override;
     int InflictsDamage();
+    GameObject& GetAssociated() {return associated;}
+
 
     bool targetsPlayer;
 };

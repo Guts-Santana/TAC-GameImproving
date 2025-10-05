@@ -78,7 +78,8 @@ WaveSpawner::~WaveSpawner(){
 }
 
 void WaveSpawner::CreateWave() {
-    for (size_t i = 1; i <= 10; i++)
+    int quantidade = rand()%3;
+    for (size_t i = 1; i <= 3+quantidade; i++)
     {
         int special = rand()%2;
         std::cerr << special << std::endl;

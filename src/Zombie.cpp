@@ -79,6 +79,11 @@ void Zombie::Update(float dt)  {
         associated.box.x += velocity.x;
         associated.box.y += velocity.y;
 
+        if (knockbackTimer.Get() < knockbackDuration) {
+            knockbackTimer.Update(dt);
+            associated.box.x += knockback.x * dt;
+            associated.box.y += knockback.y * dt;
+        }
         // Opcional: ajustar rotação para "olhar" para o player
         float angle = direction.Angle();
         if (angle > M_PI/2 || angle < -M_PI/2)
@@ -102,6 +107,8 @@ void Zombie::NotifyCollision(GameObject& other){
     if (other.GetComponent("Bullet")) {
         Bullet* bullet_ptr = static_cast<Bullet*>(other.GetComponent("Bullet"));
         Damage(bullet_ptr->InflictsDamage());
+        ApplyKnockback(bullet_ptr->GetAssociated().box.Center());
+
         if (hitpoints <= 0) {
             Animator* anim = static_cast<Animator*>(associated.GetComponent("Animator"));
             Collider* collider = static_cast<Collider*>(associated.GetComponent("Collider"));
@@ -124,4 +131,12 @@ int Zombie::InflictsDamage(){
 
 int Zombie::GetQuantity(){
     return zombieCount;
+}
+
+
+void Zombie::ApplyKnockback(Vec2 source) {
+    Vec2 dir = associated.box.Center() - source; // direção contrária do ataque
+    dir.Normalize();
+    knockback = dir * knockbackForce;
+    knockbackTimer.Restart();
 }

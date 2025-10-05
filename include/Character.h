@@ -39,6 +39,11 @@ class Character : public Component {
         float cooldown;
         Timer cdTimer;
 
+        Vec2 knockback;
+        Timer knockbackTimer;
+        const float knockbackDuration = 0.2f;
+        const float knockbackForce = 10.0f;
+
 
     public:
         Character(GameObject& associated, const char* sprite, int hp, float speed);
@@ -58,6 +63,7 @@ class Character : public Component {
         int GetLife();
         void Damage(int damage);
         static Vec2 GetPlayer();
+        void ApplyKnockback(Vec2 source);
 };
 
 
