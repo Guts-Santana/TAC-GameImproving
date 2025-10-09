@@ -8,6 +8,7 @@ Wave::Wave(int zombies, int specialZombie, int npc, float cooldown): zombies(zom
 
 WaveSpawner::WaveSpawner(GameObject& associated): Component(associated),
 zombieCounter(0), specialZombieCounter(0), npcCounter(0), zombieCooldownTimer(Timer()), currentWave(0){
+
     CreateWave();
 
 }
@@ -52,7 +53,7 @@ void WaveSpawner::Update(float dt){
 
     if (zombieCounter==waves[currentWave].zombies && specialZombieCounter==waves[currentWave].specialZombie && npcCounter==waves[currentWave].npc && Zombie::GetQuantity()==0){
         if (currentWave==(int)waves.size()-1){
-            associated.RequestDelete();
+            
         }
         else{
             zombieCounter = 0;
@@ -78,22 +79,43 @@ WaveSpawner::~WaveSpawner(){
 }
 
 void WaveSpawner::CreateWave() {
-    int quantidade = rand()%3;
-    for (size_t i = 1; i <= 3+quantidade; i++)
+    int quantidade = 0; //rand()%3;
+    for (size_t i = 1; i <= 1+quantidade; i++)
     {
-        int special = rand()%2;
-        std::cerr << special << std::endl;
+        //std::cout << "ERRO Aqui";
+
+      int special = rand()%2;
+
+        //std::cerr << special << std::endl;
+        
+
+
         waves.emplace_back(3*i-(int)0.6*i*special,(int)(0.6*i), special, i);
+
     }
     
 }
 
 Vec2 WaveSpawner::SpawnPosition(){
     float angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
-    float distance = 500.0f;
+    float distance = ((float)(rand()%100)+100.0);
 
     Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
     Vec2 spawnPosition = Character::GetPlayer() + direction;
+    // TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    // int tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4)); //+ associated.box.w/2
+    // int tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4)); //+ associated.box.h
+    // while (tileMap->At(tileX, tileY) != 29)
+    // {
+    //     angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
+    //     distance = ((float)(rand()%100));
+    //     Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
+    //     spawnPosition = Character::GetPlayer() + direction;
+    //     tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4));
+    //     tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4));
+    // }
+    
+
     if (spawnPosition.x > 1200)
         spawnPosition.x -= 1200;
     else if (spawnPosition.x < 0)
@@ -104,4 +126,14 @@ Vec2 WaveSpawner::SpawnPosition(){
         spawnPosition.y+=900;
     
     return spawnPosition;
+}
+
+bool WaveSpawner::AllWavesCompleted() const {
+    if (currentWave >= (int)waves.size()-1 && npcCounter == waves[currentWave].npc && zombieCounter == waves[currentWave].zombies && specialZombieCounter == waves[currentWave].specialZombie) {
+        return true;
+    }
+    return false;
+}
+
+void WaveSpawner::Start(){
 }

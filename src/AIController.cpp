@@ -5,6 +5,7 @@
 
 int AIController::npcCounter = 0;
 AIController::AIController(GameObject& associated) : Component(associated), state(RESTING), restTimer(Timer()) {
+    npcCounter++;
     npc = &associated;
 }
 
@@ -21,8 +22,6 @@ void AIController::Update(float dt) {
         character->Issue(Character::Command(Character::Command::MOVE, direction.x, direction.y));
 
         if (currentPos.Distance(Character::GetPlayer()) <= 350.0f) {
-    std::cerr << "AIController Update called" << std::endl;
-
             character->Issue(Character::Command(Character::Command::SHOOT, direction.x, direction.y));
             state = RESTING;
             restTimer.Restart();

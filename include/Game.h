@@ -8,6 +8,8 @@
 #include "SDL_include.h"
 
 #include "State.h"
+#include "stack"
+#include "iostream"
 
 class Game{
     private:
@@ -16,6 +18,8 @@ class Game{
         SDL_Renderer* renderer;
         State* state;
         
+        std::stack<std::unique_ptr<State>> stateStack;
+
         Game(const char*, int, int); 
         
         int frameStart;
@@ -27,12 +31,14 @@ class Game{
         ~Game();
         static Game& GetInstance();
         State& GetState();
+        State& GetCurrentState();
         SDL_Renderer* GetRenderer();
         SDL_Window* GetWindow();
 
         void Run();
 
         float GetDeltaTime();
+        void Push(State* state);
 };
 
 #endif

@@ -12,8 +12,15 @@ Game& Game::GetInstance(){
     return *instance;
 }
 
-State& Game::GetState(){
+State& Game::GetCurrentState(){
+    
+    std::unique_ptr<State> top = std::move(stateStack.top());
+    state = top.release();
     return *state;
+}
+
+State& Game::GetState(){
+    return *stateStack.top();
 }
 
 Game::Game(const char* title, int width, int height){
@@ -56,7 +63,7 @@ Game::Game(const char* title, int width, int height){
         SDL_DestroyWindow(window);
         return;
     }
-    state = new State();
+    state = nullptr;
 }
 
 SDL_Renderer* Game::GetRenderer(){
@@ -80,13 +87,50 @@ Game::~Game(){
     SDL_Quit();
 }
 
-void Game::Run(){
-    state->Start();
-    while(!state->QuitRequested()){
+void Game::Run(){ 
+
+    if (stateStack.empty()) {
+        if (state)
+        {
+           stateStack.push(std::unique_ptr<State>(state));
+           state=nullptr;
+        }
+        else{
+            std::cerr << "Nenhum estado inicial foi empilhado!" << std::endl;
+            return;
+        }
+    }
+    stateStack.top()->Start();
+    while(!stateStack.top()->QuitRequested() && !stateStack.empty()){
+
         CalculateDeltaTime();
         InputManager::GetInstance().Update();
-        state->Update(GetDeltaTime());
-        state->Render();
+
+        if (stateStack.top()->PopRequest()) {
+            stateStack.pop();
+            if (!stateStack.empty()) {
+                stateStack.top()->Resume();
+            }
+        }
+
+        if (state != nullptr) {
+            if (!stateStack.empty()) {
+                stateStack.top()->Pause();
+            }
+            stateStack.push(std::unique_ptr<State>(state));
+            stateStack.top()->Start();
+            state = nullptr;
+        }
+            
+
+        // 3️⃣ Atualizar e renderizar o estado atual
+        if (!stateStack.empty()) {
+
+            stateStack.top()->Update(GetDeltaTime());
+            stateStack.top()->Render();
+        }
+
+
         SDL_RenderPresent(renderer);
         SDL_Delay(33);
     }
@@ -103,3 +147,7 @@ float Game::GetDeltaTime() {
     return dt;
 }
 
+void Game::Push(State* newState){
+    if (newState == nullptr) return;
+    state = newState;
+}

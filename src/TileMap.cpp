@@ -27,7 +27,7 @@ void TileMap::Load(const char* file) {
         tileMatrix.push_back(value);
     
     }
-    // Caso o último valor não tenha vírgula, tenta ler só o inteiro
+
     if (fscanf(mapFile, "%d", &value) == 1) {
         tileMatrix.push_back(value);
     }
@@ -44,16 +44,28 @@ int& TileMap::At(int x, int y, int z) {
     return tileMatrix[index];
 }
 
+// void TileMap::Render() {
+//     for (int layer = 0; layer < mapDepth; ++layer) {
+//         float parallax=1.0;
+//         if (layer==0)
+//             parallax=0.4;
+//         else if(layer==1)
+//             parallax=0;
+//         RenderLayer(layer, parallax);
+//     }
+// }
+
 void TileMap::Render() {
-    for (int layer = 0; layer < mapDepth; ++layer) {
-        float parallax=1.0;
-        if (layer==0)
-            parallax=0.4;
-        else if(layer==1)
-            parallax=0;
-        RenderLayer(layer, parallax);
-    }
+    // for (int layer = 0; layer < mapDepth; ++layer) {
+    //     float parallax=1.0;
+    //     if (layer==0)
+    //         parallax=0.4;
+    //     else if(layer==1)
+    //         parallax=0;
+        RenderLayer(0, 0);
+    // }
 }
+
 
 
 void TileMap::RenderLayer(int layer, float parallax) {
@@ -62,8 +74,8 @@ void TileMap::RenderLayer(int layer, float parallax) {
             for (int x = 0; x < mapWidth; ++x) {
                 int tileIndex = At(x, y, layer);
                 if (tileIndex >= 0) {
-                    float posicaoX = associated.box.x + x * tileSet->GetTileWidth() - Camera::pos.x*parallax;
-                    float posicaoY = associated.box.y + y * tileSet->GetTileHeight() - Camera::pos.y*parallax;
+                    float posicaoX = associated.box.x + x * tileSet->GetTileWidth();
+                    float posicaoY = associated.box.y + y * tileSet->GetTileHeight();
                     tileSet->RenderTile(tileIndex, posicaoX, posicaoY);
                 }
             }
@@ -81,4 +93,21 @@ int TileMap::GetHeight() const {
 
 int TileMap::GetDepth() const {
     return mapDepth;
+}
+
+void TileMap::ChangeMap(const char* newFile) {
+    tileMatrix.clear();   // limpa o mapa antigo
+    Load(newFile);        // carrega o novo mapa
+}
+
+bool TileMap::IsWalkable(int x, int y, int z) {
+    int tile = At(x, y, z);
+
+    if (tile == 1) { // parede
+        return false; 
+    }
+    // if (tile == 34) { // tile especial
+    //     testes();  // chama sua função
+    // }
+    return true; // qualquer outro é andável
 }

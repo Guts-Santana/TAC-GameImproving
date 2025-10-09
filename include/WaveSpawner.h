@@ -32,7 +32,9 @@ class WaveSpawner: public Component{
         bool Is(const char* type) const override;
         ~WaveSpawner();
         void CreateWave();
+        void Start();
         Vec2 SpawnPosition();
+        bool AllWavesCompleted() const;
 };
 
 

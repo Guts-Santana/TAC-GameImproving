@@ -20,7 +20,7 @@ void TileSet::RenderTile(unsigned index, float x, float y) {
         int tile_x = col * tileWidth;
         int tile_y = row * tileHeight;
         tileSet.SetClip(tile_x, tile_y, tileWidth, tileHeight);
-        tileSet.Render(x, y, tileWidth, tileHeight);
+        tileSet.Render(x*2, y*2, tileWidth, tileHeight, 2.0);
     }
 }
 

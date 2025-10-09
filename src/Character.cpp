@@ -9,12 +9,13 @@
 #include "Camera.h"
 #include "Collider.h"
 #include "AIController.h"
+#include "TileMap.h"
 #include <SDL2/SDL.h>
 
 
 Character* Character::player = nullptr;
 Character::Character(GameObject& associated, const char* sprite, int hp, float speed)
-    : Component(associated), speed(0, 0), hp(hp) {
+    : Component(associated), speed(0, 0), hp(hp), nextMap(false) {
     if (player==nullptr)
         player=this;
     cooldown = 0;
@@ -44,19 +45,21 @@ Character::~Character() {
 }
 
 void Character::Start(){
+
     Collider* collider = new Collider(associated);
     associated.AddComponent(collider);
     GameObject* gunObject = new GameObject();
     gunObject->box = Rect(0, 0, 64, 32);
+
     Gun* gunSprite = new Gun(*gunObject, Game::GetInstance().GetState().GetObjectPrt(&associated));
     gunObject->AddComponent(gunSprite);
     Game::GetInstance().GetState().AddObject(gunObject);
+    
     gun = Game::GetInstance().GetState().GetObjectPrt(gunObject);
 
 }
 
 void Character::Update(float dt) {
-    
     Animator* anim = static_cast<Animator*>(associated.GetComponent("Animator"));
     Character* character_ptr = static_cast<Character*>(associated.GetComponent("Character"));
 
@@ -113,14 +116,29 @@ void Character::Update(float dt) {
             }
         }
     }
+    
 
-    associated.box.x += speed.x * dt;
-    associated.box.y += speed.y * dt;
-    if (knockbackTimer.Get() < knockbackDuration) {
-        knockbackTimer.Update(dt);
-        associated.box.x += knockback.x * dt;
-        associated.box.y += knockback.y * dt;
+    TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    int tileX = (int)((associated.box.x + speed.x * dt) / (tileMap->GetTileSetWidth()*2)); //+ associated.box.w/2
+    int tileY = (int)((associated.box.y + speed.y * dt ) / (tileMap->GetTileSetHeight()*2)); //+ associated.box.h
+    int tile = tileMap->At(tileX, tileY);
+    std::cout << tile << '\n';
+    if (tile != 0 && tile != 1 && tile != 2 && tile != 3 && tile != 5 && tile != 6 && tile != 7 && tile != 8)
+    {
+        associated.box.x += speed.x * dt;
+        associated.box.y += speed.y * dt;
+
+        if (knockbackTimer.Get() < knockbackDuration) {
+            knockbackTimer.Update(dt);
+            associated.box.x += knockback.x * dt;
+            associated.box.y += knockback.y * dt;
+        }
     }
+    if (tile == 34){
+        nextMap = true;
+    }
+    
+
     
     if (anim) {
         if (speed.Magnitude() > 0.1f) {
@@ -133,6 +151,7 @@ void Character::Update(float dt) {
             anim->SetAnimation("idle");
         }
     }
+
 }
 
 void Character::Render() {
@@ -224,4 +243,12 @@ void Character::ApplyKnockback(Vec2 source) {
     dir.Normalize();
     knockback = dir * knockbackForce;
     knockbackTimer.Restart();
+}
+
+bool Character::GetNextMap(){
+    return nextMap;
+}
+
+void Character::SetNextMap(){
+    nextMap = false;
 }

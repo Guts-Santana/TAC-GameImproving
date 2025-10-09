@@ -1,3 +1,4 @@
+
 #include "State.h"
 #include "TileMap.h"
 #include "TileSet.h"
@@ -7,56 +8,32 @@
 #include "PlayerController.h"
 #include "Collider.h"
 #include "WaveSpawner.h"
+#include "AIController.h"
 #include <iostream>
 
-State::State(): music("Resources/audio/BGM.wav"), quitRequested(false), started(false) {
-    TileSet* tileSet = new TileSet(64, 64, "Resources/img/Tileset.png");
+State::State(): quitRequested(false), started(false), popRequested(false){
 
-    //BackGround
-    GameObject* bgObject = new GameObject();
-    bgObject->box = Rect(0, 0, 1200, 900);
-    SpriteRenderer* bgSprite = new SpriteRenderer(*bgObject, "Resources/img/Background.png");
-    bgSprite->SetCameraFollower(true);
-    bgObject->AddComponent(bgSprite);
-    AddObject(bgObject);
+};
 
-    // Cria o GameObject do mapa
-    GameObject* mapObject = new GameObject();
-    mapObject->box = Rect(0, 0, 0, 0);
-
-    // Adiciona o TileMap como componente
-    TileMap* tileMap = new TileMap(*mapObject, "Resources/map/map.txt", tileSet);
-    mapObject->AddComponent(tileMap);
-
-    // Adiciona o GameObject do mapa ao array de objetos
-    AddObject(mapObject);
-    music.Play(-1);
-
-    GameObject* characterObject = new GameObject();
-    characterObject->box = Rect(1280, 1280, 100, 100);
-    Character* characterSprite = new Character(*characterObject, "Resources/img/Player.png", 100, 400);
-    characterObject->AddComponent(characterSprite);
-    PlayerController* playerControllerObj = new PlayerController(*characterObject);
-    characterObject->AddComponent(playerControllerObj);
-    AddObject(characterObject);
-    Camera::Follow(characterObject);
-
-
-    GameObject* waveObject = new GameObject();
-    WaveSpawner* waveSpawner = new WaveSpawner(*waveObject);
-    waveObject->AddComponent(waveSpawner);
-    AddObject(waveObject);
-}
-
-void State::LoadAssets(){
+bool State::LoadAssets(){
 
 }
 
 void State::Update(float dt){
     Camera::Update(dt);
-    InputManager& input = InputManager::GetInstance();
+                std::cerr << "Aqui";
 
-    // Checa ESC ou evento de quit
+    InputManager& input = InputManager::GetInstance();
+                std::cerr << "Aqui";
+
+    if (Character::player->GetNextMap()){
+        tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
+    }
+
+    if (Character::player->GetNextMap()){
+        std::cout << "Olá, próxima fase";
+    }
+    
     if (input.KeyPress(SDLK_ESCAPE) || input.QuitRequested()) {
         quitRequested = true;
     }
@@ -135,10 +112,6 @@ void State::Render(){
 
 }
 
-bool State::QuitRequested(){
-    return quitRequested;
-}
-
 State::~State(){
     // for(size_t i = 0; i < objectArray.size();i++){
     //     delete &objectArray[i];
@@ -193,4 +166,15 @@ bool State::IsColliding(Rect& boxA,Rect& boxB) {
            boxA.x + boxA.w > boxB.x &&
            boxA.y < boxB.y + boxB.h &&
            boxA.y + boxA.h > boxB.y;
+}
+
+int State::GetTileAt(int x, int y, int z){
+    return tilemap->At(x, y, z);
+}
+
+
+void State::Pause(){
+}
+
+void State::Resume(){
 }

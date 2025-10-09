@@ -12,31 +12,40 @@
 #include "GameObject.h"
 #include "SpriteRenderer.h"
 #include "Zombie.h"
+#include "TileMap.h"
 
 #include <memory>
 
 class State {
-    private:
-        Music music;
-        bool quitRequested;
+
+    protected:
+        bool StartArray;
+        bool popRequested;
         bool started;
+        bool quitRequested;
         std::vector<std::shared_ptr<GameObject>> objectArray;
     
     public:
         State();
-        bool QuitRequested();
-        void LoadAssets();
-        void Update(float);
-        void Render();
+        bool QuitRequested(){return quitRequested;}
+        void virtual Update(float);
+        void virtual Render();
+        int virtual GetTileAt(int x, int y, int z = 0);
 
-        ~State();
-        void EspecialZombie(int, int);
+        virtual ~State();
+        void virtual EspecialZombie(int, int);
 
-        void Start();
-        std::weak_ptr<GameObject> AddObject(GameObject* go);
-        std::weak_ptr<GameObject> GetObjectPrt(GameObject* go);
+        void virtual Start();
+        std::weak_ptr<GameObject> virtual AddObject(GameObject* go);
+        std::weak_ptr<GameObject> virtual GetObjectPrt(GameObject* go);
 
-        bool IsColliding(Rect&, Rect&);
+        bool virtual LoadAssets();
+        void virtual Pause();
+        void virtual Resume();
+        bool PopRequest(){return popRequested;};
+
+        bool virtual IsColliding(Rect&, Rect&);
+        TileMap* tilemap;
 };
 
 #endif

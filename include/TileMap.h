@@ -10,12 +10,13 @@
 class TileMap : public Component {
 
     private:
-        std::vector<int> tileMatrix;
+        
         std::unique_ptr<TileSet> tileSet;
         int mapWidth;
         int mapHeight;
         int mapDepth;
     public:
+    std::vector<int> tileMatrix;
         TileMap(GameObject&, const char*, TileSet*);
         void Load(const char*);
         void SetTileSet(TileSet*);
@@ -25,6 +26,10 @@ class TileMap : public Component {
         int GetWidth() const;
         int GetHeight() const;
         int GetDepth() const;
+        void ChangeMap(const char* newFile);
+        bool IsWalkable(int x, int y, int z=0);
+        int GetTileSetWidth() { return tileSet ? tileSet->GetTileWidth() : 0; }
+        int GetTileSetHeight() { return tileSet ? tileSet->GetTileHeight() : 0; }
 
         void Update(float) override {}
         bool Is(const char* type) const override{return (strcmp(type, "TileMap") == 0);}

@@ -1,4 +1,4 @@
-#include "../include/GameObject.h"
+#include "GameObject.h"
 
 GameObject::GameObject() : isDead(false) , started(false), angleDeg(0) {
     box = Rect(0, 0, 0, 0);

@@ -72,18 +72,25 @@ void Zombie::Update(float dt)  {
         Vec2 playerPos = Character::GetPlayer();
         Vec2 zombiePos = associated.box.Center();
 
-        Vec2 direction = (playerPos - zombiePos).Normalize();  // Direção do zumbi até o player
-        float speed = 150.0f; // velocidade constante (ajuste conforme o jogo)
-
+        Vec2 direction = (playerPos - zombiePos).Normalize();
+        float speed = 700.0f;
         Vec2 velocity = direction * speed * dt;
-        associated.box.x += velocity.x;
-        associated.box.y += velocity.y;
-
-        if (knockbackTimer.Get() < knockbackDuration) {
-            knockbackTimer.Update(dt);
-            associated.box.x += knockback.x * dt;
-            associated.box.y += knockback.y * dt;
-        }
+        TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+        int tileX = (int)((associated.box.x + velocity.x * dt ) / (tileMap->GetTileSetWidth()*2));
+        int tileY = (int)((associated.box.y + velocity.y * dt) / (tileMap->GetTileSetHeight()*2));
+        int tile = tileMap->At(tileX, tileY);
+        if (tile != 0 && tile != 1 && tile != 2 && tile != 3 && tile != 5 && tile != 6 && tile != 7 && tile != 8)
+        {
+            associated.box.x += velocity.x * dt;
+            associated.box.y += velocity.y * dt;
+            
+            if (knockbackTimer.Get() < knockbackDuration) {
+                knockbackTimer.Update(dt);
+                associated.box.x += knockback.x * dt;
+                associated.box.y += knockback.y * dt;
+            }
+        }   
+        
         // Opcional: ajustar rotação para "olhar" para o player
         float angle = direction.Angle();
         if (angle > M_PI/2 || angle < -M_PI/2)
