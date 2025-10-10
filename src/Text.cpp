@@ -92,3 +92,7 @@ void Text::RemakeTexture(){
         SDL_Log("Falha ao criar textura do texto: %s", SDL_GetError());
     }
 }
+
+void Text::Start(){
+    
+}

@@ -68,6 +68,7 @@ class Character : public Component {
         
         bool GetNextMap();
         void SetNextMap();
+        void Move(float dt);
 };
 
 

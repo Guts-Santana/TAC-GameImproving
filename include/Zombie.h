@@ -35,6 +35,7 @@ class Zombie : public Component {
         static int GetQuantity();
         GameObject& GetAssociated() {return associated;}
         void ApplyKnockback(Vec2 source);
+        void Move(float dt, float speed);
 
 };
 

@@ -10,6 +10,8 @@
 #include "AIController.h"
 #include "StageState.h"
 #include "NextLevel.h"
+#include "Text.h"
+#include "Resources.h"
 #include <iostream>
 
 StageState::StageState(): music("Resources/audio/BGM.wav") {
@@ -37,7 +39,7 @@ StageState::StageState(): music("Resources/audio/BGM.wav") {
     music.Play(-1);
 
     GameObject* characterObject = new GameObject();
-    characterObject->box = Rect(150, 150, 100, 100);
+    characterObject->box = Rect(400, 400, 100, 100);
     Character* characterSprite = new Character(*characterObject, "Resources/img/Player.png", 100, 400);
     characterObject->AddComponent(characterSprite);
     PlayerController* playerControllerObj = new PlayerController(*characterObject);
@@ -50,6 +52,15 @@ StageState::StageState(): music("Resources/audio/BGM.wav") {
     WaveSpawner* waveSpawner = new WaveSpawner(*waveObject);
     waveObject->AddComponent(waveSpawner);
     AddObject(waveObject);
+
+    GameObject* textObject = new GameObject();
+    textObject->box = Rect(10, 10, 150, 50);
+
+    Text* textSprite = new Text(*textObject, "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,50,50),
+        "Vida: " + std::to_string(Character::player->GetLife()));
+    textObject->AddComponent(textSprite);
+
+    AddObject(textObject);
 }
 
 bool StageState::LoadAssets(){
@@ -69,7 +80,11 @@ void StageState::Update(float dt){
                 tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
 
             }      
-        } 
+        }
+        if(objectArray[i]->GetComponent("Text")){
+            Text* text = dynamic_cast<Text*>(objectArray[i]->GetComponent("Text"));
+            text->SetText("Vida: " + std::to_string(Character::player->GetLife()));
+        }
     }
 
     if (Character::player->GetNextMap()){
@@ -106,6 +121,8 @@ void StageState::Update(float dt){
     }
 
     for (size_t i = 0; i < objectArray.size(); i++) {
+
+
         objectArray[i]->Update(dt); // Chama o método Update de cada GameObject
     }
                
@@ -162,10 +179,12 @@ void StageState::Render(){
 
     for (size_t i = 0; i < unordered.size(); i++) {
         unordered[i]->Render();
+
     }
 
     for (size_t i = 0; i < ordered.size(); i++) {
         ordered[i]->Render();
+        
     }
 
 }
@@ -193,8 +212,8 @@ void StageState::Start() {
 
         for (size_t i = 0; i < objectArray.size(); i++) {
 
-
             objectArray[i]->Start();
+            
         }
 
         started = true;

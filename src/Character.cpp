@@ -94,6 +94,8 @@ void Character::Update(float dt) {
         return;
     }
 
+    Move(dt);
+
     if (taskQueue.empty()) {
         speed = Vec2(0, 0);
     } else {
@@ -119,26 +121,7 @@ void Character::Update(float dt) {
     
 
     TileMap* tileMap = Game::GetInstance().GetState().tilemap;
-    int tileX = (int)((associated.box.x + speed.x * dt) / (tileMap->GetTileSetWidth()*2)); //+ associated.box.w/2
-    int tileY = (int)((associated.box.y + speed.y * dt ) / (tileMap->GetTileSetHeight()*2)); //+ associated.box.h
-    int tile = tileMap->At(tileX, tileY);
-    std::cout << tile << '\n';
-    if (tile != 0 && tile != 1 && tile != 2 && tile != 3 && tile != 5 && tile != 6 && tile != 7 && tile != 8)
-    {
-        associated.box.x += speed.x * dt;
-        associated.box.y += speed.y * dt;
-
-        if (knockbackTimer.Get() < knockbackDuration) {
-            knockbackTimer.Update(dt);
-            associated.box.x += knockback.x * dt;
-            associated.box.y += knockback.y * dt;
-        }
-    }
-    if (tile == 34){
-        nextMap = true;
-    }
-    
-
+    float newX = associated.box.x + speed.x * dt;
     
     if (anim) {
         if (speed.Magnitude() > 0.1f) {
@@ -251,4 +234,72 @@ bool Character::GetNextMap(){
 
 void Character::SetNextMap(){
     nextMap = false;
+}
+
+void Character::Move(float dt){
+    TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    if(!tileMap) return;
+
+    // --- Movimento normal ---
+    float moveX = speed.x * dt;
+    float moveY = speed.y * dt;
+    // Horizontal
+    float newX = associated.box.x + moveX;
+    int leftTile = (int)((newX) / (tileMap->GetTileSetWidth()*2));
+    int rightTile = (int)((newX + associated.box.w) / (tileMap->GetTileSetWidth()*2));
+    int yTile = (int)associated.box.y/ (tileMap->GetTileSetHeight()*2);
+
+    if (tileMap->At(leftTile, yTile) == 34)
+    {
+        Character::player->nextMap = true;
+    }
+    
+
+    bool canMoveX = true;
+    if(tileMap->At(leftTile, yTile) <= 7 ||  tileMap->At(leftTile, yTile) >= 35 || 
+    tileMap->At(rightTile, yTile) <= 7 || tileMap->At(leftTile, yTile) >= 35){
+        canMoveX = false;
+    } 
+    if(canMoveX) associated.box.x = newX;
+
+    // Vertical
+    float newY = associated.box.y + moveY;
+    int topTile   = (int)(newY / (tileMap->GetTileSetHeight()*2));
+    int bottomTile = (int)(newY + associated.box.h) / (tileMap->GetTileSetHeight()*2);
+
+    bool canMoveY = true;
+    if(tileMap->At(leftTile, topTile) <= 7 || tileMap->At(leftTile, bottomTile) <= 7){
+        canMoveY = false;
+    }
+    if(canMoveY) associated.box.y = newY;
+
+    // --- Knockback ---
+    if(knockbackTimer.Get() < knockbackDuration){
+        knockbackTimer.Update(dt);
+        float kbX = knockback.x * dt;
+        float kbY = knockback.y * dt;
+
+        // Horizontal knockback
+        newX = associated.box.x + kbX;
+        leftTile  = newX / (tileMap->GetTileSetWidth()*2);
+        rightTile = (newX + associated.box.w) / (tileMap->GetTileSetWidth()*2);
+
+        canMoveX = true;
+        if(tileMap->At(leftTile, yTile) < 7 || tileMap->At(rightTile, yTile) < 7){
+            canMoveX = false;
+        }
+
+        if(canMoveX) associated.box.x = newX;
+
+        // Vertical knockback
+        newY = associated.box.y + kbY;
+        topTile = newY / (tileMap->GetTileSetHeight()*2);
+        bottomTile = (newY + associated.box.h) / (tileMap->GetTileSetHeight()*2);
+
+        canMoveY = true;
+        if(tileMap->At(leftTile, topTile) < 7 || tileMap->At(leftTile, bottomTile) < 7){
+            canMoveY = false;
+        }
+        if(canMoveY) associated.box.y = newY;
+    }
 }

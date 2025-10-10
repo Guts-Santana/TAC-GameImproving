@@ -69,29 +69,11 @@ void Zombie::Update(float dt)  {
     }
 
      if (Character::player != nullptr && hitpoints > 0 && Character::player->GetLife() > 0) {
-        Vec2 playerPos = Character::GetPlayer();
+        Move(dt, 100.0);
+            Vec2 playerPos = Character::GetPlayer();
         Vec2 zombiePos = associated.box.Center();
 
         Vec2 direction = (playerPos - zombiePos).Normalize();
-        float speed = 2000.0f;
-        Vec2 velocity = direction * speed * dt;
-        TileMap* tileMap = Game::GetInstance().GetState().tilemap;
-        int tileX = (int)((associated.box.x + velocity.x * dt ) / (tileMap->GetTileSetWidth()*2));
-        int tileY = (int)((associated.box.y + velocity.y * dt) / (tileMap->GetTileSetHeight()*2));
-        int tile = tileMap->At(tileX, tileY);
-        if (tile != 0 && tile != 1 && tile != 2 && tile != 3 && tile != 5 && tile != 6 && tile != 7 && tile != 8)
-        {
-            associated.box.x += velocity.x * dt;
-            associated.box.y += velocity.y * dt;
-            
-            if (knockbackTimer.Get() < knockbackDuration) {
-                knockbackTimer.Update(dt);
-                associated.box.x += knockback.x * dt;
-                associated.box.y += knockback.y * dt;
-            }
-        }   
-        
-        // Opcional: ajustar rotação para "olhar" para o player
         float angle = direction.Angle();
         if (angle > M_PI/2 || angle < -M_PI/2)
             anim->SetAnimation("walking_left");
@@ -144,4 +126,73 @@ void Zombie::ApplyKnockback(Vec2 source) {
     dir.Normalize();
     knockback = dir * knockbackForce;
     knockbackTimer.Restart();
+}
+
+
+void Zombie::Move(float dt, float speed){
+    TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    if(!tileMap) return;
+
+    // --- Movimento normal ---
+    Vec2 playerPos = Character::GetPlayer();
+    Vec2 zombiePos = associated.box.Center();
+
+    Vec2 direction = (playerPos - zombiePos).Normalize();
+    Vec2 velocity = direction * speed * dt;
+
+    float moveX = velocity.x;
+    float moveY = velocity.y;
+    // Horizontal
+    float newX = associated.box.x + moveX;
+    int leftTile = (int)((newX) / (tileMap->GetTileSetWidth()*2));
+    int rightTile = (int)((newX + associated.box.w) / (tileMap->GetTileSetWidth()*2));
+    int yTile = (int)associated.box.y/ (tileMap->GetTileSetHeight()*2);
+
+    bool canMoveX = true;
+    if(tileMap->At(leftTile, yTile) <= 7 ||  tileMap->At(leftTile, yTile) >= 35 || 
+    tileMap->At(rightTile, yTile) <= 7 || tileMap->At(leftTile, yTile) >= 35){
+        canMoveX = false;
+    } 
+    if(canMoveX) associated.box.x = newX;
+
+    // Vertical
+    float newY = associated.box.y + moveY;
+    int topTile   = (int)(newY / (tileMap->GetTileSetHeight()*2));
+    int bottomTile = (int)(newY + associated.box.h) / (tileMap->GetTileSetHeight()*2);
+
+    bool canMoveY = true;
+    if(tileMap->At(leftTile, topTile) <= 7 || tileMap->At(leftTile, bottomTile) <= 7){
+        canMoveY = false;
+    }
+    if(canMoveY) associated.box.y = newY;
+
+    // --- Knockback ---
+    if(knockbackTimer.Get() < knockbackDuration){
+        knockbackTimer.Update(dt);
+        float kbX = knockback.x * dt;
+        float kbY = knockback.y * dt;
+
+        // Horizontal knockback
+        newX = associated.box.x + kbX;
+        leftTile  = newX / (tileMap->GetTileSetWidth()*2);
+        rightTile = (newX + associated.box.w) / (tileMap->GetTileSetWidth()*2);
+
+        canMoveX = true;
+        if(tileMap->At(leftTile, yTile) < 7 || tileMap->At(rightTile, yTile) < 7){
+            canMoveX = false;
+        }
+
+        if(canMoveX) associated.box.x = newX;
+
+        // Vertical knockback
+        newY = associated.box.y + kbY;
+        topTile = newY / (tileMap->GetTileSetHeight()*2);
+        bottomTile = (newY + associated.box.h) / (tileMap->GetTileSetHeight()*2);
+
+        canMoveY = true;
+        if(tileMap->At(leftTile, topTile) < 7 || tileMap->At(leftTile, bottomTile) < 7){
+            canMoveY = false;
+        }
+        if(canMoveY) associated.box.y = newY;
+    }
 }

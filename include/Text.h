@@ -22,12 +22,16 @@ public:
     ~Text();
     void Update(float dt);
     void Render();
-    bool Is(const char*) const override{};
+    bool Is(const char* type) const override{
+        return (strcmp(type, "Text") == 0);
+    };
     void SetText(std::string text);
     void SetColor(SDL_Color color);
     void SetStyle(TextStyle style);
     void SetFontFile(std::string fontFile);
     void SetFontSize(int fontSize);
+    void Start();
+
     private:
     void RemakeTexture();
     std::string fontFile;
