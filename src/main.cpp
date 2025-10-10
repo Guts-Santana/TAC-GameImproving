@@ -9,5 +9,6 @@ int main(int argc, char** argv){
     TitleState* state = new TitleState();
     game.Push(state);
     game.Run();
+    game.~Game();
     return 0;
 }

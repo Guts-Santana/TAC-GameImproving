@@ -9,6 +9,7 @@
 #include "WaveSpawner.h"
 #include "AIController.h"
 #include "StageState.h"
+#include "NextLevel.h"
 #include <iostream>
 
 StageState::StageState(): music("Resources/audio/BGM.wav") {
@@ -46,11 +47,8 @@ StageState::StageState(): music("Resources/audio/BGM.wav") {
 
 
     GameObject* waveObject = new GameObject();
-
     WaveSpawner* waveSpawner = new WaveSpawner(*waveObject);
-
     waveObject->AddComponent(waveSpawner);
-
     AddObject(waveObject);
 }
 
@@ -62,17 +60,13 @@ void StageState::Update(float dt){
     Camera::Update(dt);
     InputManager& input = InputManager::GetInstance();
 
+    
     for (size_t i = 0; i < objectArray.size(); i++) {
         if(objectArray[i]->GetComponent("WaveSpawner")){
             WaveSpawner* waveSpawner = dynamic_cast<WaveSpawner*>(objectArray[i]->GetComponent("WaveSpawner"));
                 //std::cout << waveSpawner->AllWavesCompleted() << Zombie::GetQuantity() << AIController::npcCounter<< '\n';
             if (waveSpawner->AllWavesCompleted() && Zombie::GetQuantity() == 0 && AIController::npcCounter==0){
-                for (size_t j = 0; j < objectArray.size(); j++) {
-                    if(objectArray[j]->GetComponent("TileMap")){
-                        TileMap* tileMap = dynamic_cast<TileMap*>(objectArray[j]->GetComponent("TileMap"));
-                        tileMap->ChangeMap("Resources/map/dungeon_aberta.txt");
-                    }
-                }
+                tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
 
             }      
         } 
@@ -80,6 +74,18 @@ void StageState::Update(float dt){
 
     if (Character::player->GetNextMap()){
         std::cout << "Olá, próxima fase";
+        for (size_t i = 0; i < objectArray.size(); i++) {
+            if(objectArray[i]->GetComponent("WaveSpawner")){
+                objectArray[i]->RequestDelete();
+            }
+        }
+        tilemap->ChangeMap("Resources/map/dungeon.txt");
+        Game::GetInstance().Push(new NextLevel());
+        GameObject* waveObject = new GameObject();
+        WaveSpawner* waveSpawner = new WaveSpawner(*waveObject);
+        waveObject->AddComponent(waveSpawner);
+        AddObject(waveObject);
+        Character::player->SetNextMap();
     }
     
     if (input.KeyPress(SDLK_ESCAPE)) {

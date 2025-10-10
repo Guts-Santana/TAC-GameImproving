@@ -73,7 +73,7 @@ void Zombie::Update(float dt)  {
         Vec2 zombiePos = associated.box.Center();
 
         Vec2 direction = (playerPos - zombiePos).Normalize();
-        float speed = 700.0f;
+        float speed = 2000.0f;
         Vec2 velocity = direction * speed * dt;
         TileMap* tileMap = Game::GetInstance().GetState().tilemap;
         int tileX = (int)((associated.box.x + velocity.x * dt ) / (tileMap->GetTileSetWidth()*2));
@@ -98,8 +98,6 @@ void Zombie::Update(float dt)  {
         else
             anim->SetAnimation("walking_right");   
     }
-    
-    
 }
 
 void Zombie::Render() {

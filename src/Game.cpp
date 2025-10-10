@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "InputManager.h"
+#include "SDL2/SDL_ttf.h"
 #include <iostream>
 
 using namespace std;
@@ -63,6 +64,11 @@ Game::Game(const char* title, int width, int height){
         SDL_DestroyWindow(window);
         return;
     }
+    TTF_Init();
+    if (TTF_Init() == -1) {
+        cerr << "TTF_Init Error: " << TTF_GetError() << endl;
+        return;
+    }
     state = nullptr;
 }
 
@@ -78,6 +84,7 @@ SDL_Window* Game::GetWindow(){
 }
 
 Game::~Game(){
+    TTF_Quit();
     delete state;
     Mix_CloseAudio();
     Mix_Quit();

@@ -2,6 +2,9 @@
 #include "InputManager.h"
 #include "StageState.h"
 #include "Game.h"
+#include "Text.h"
+#include "Resources.h"
+#include "Camera.h"
 
 TitleState::TitleState(){
     GameObject* titleObject = new GameObject();
@@ -10,6 +13,15 @@ TitleState::TitleState(){
     titleObject->AddComponent(titleSprite);
     titleObject->box = Rect(0, 0, 1200, 900);
     AddObject(titleObject);
+
+    GameObject* textObject = new GameObject();
+    textObject->box = Rect(375, 425, 500, 50);
+
+    Text* textSprite = new Text(*textObject, "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+        "Press SPACE to continue");
+    textObject->AddComponent(textSprite);
+
+    AddObject(textObject);
     
 }
 TitleState::~TitleState(){}

@@ -3,6 +3,7 @@
 #include "Character.h"
 #include "Game.h"
 #include "AIController.h"
+#include "NextLevel.h"
 
 Wave::Wave(int zombies, int specialZombie, int npc, float cooldown): zombies(zombies), specialZombie(specialZombie), npc(npc), cooldown(cooldown){}
 
@@ -79,7 +80,8 @@ WaveSpawner::~WaveSpawner(){
 }
 
 void WaveSpawner::CreateWave() {
-    int quantidade = 0; //rand()%3;
+    int quantidade = NextLevel::level; //rand()%3;
+    std::cerr << quantidade << std::endl;
     for (size_t i = 1; i <= 1+quantidade; i++)
     {
         //std::cout << "ERRO Aqui";
@@ -98,22 +100,22 @@ void WaveSpawner::CreateWave() {
 
 Vec2 WaveSpawner::SpawnPosition(){
     float angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
-    float distance = ((float)(rand()%100)+100.0);
+    float distance = ((float)(rand()%100)+400.0);
 
     Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
     Vec2 spawnPosition = Character::GetPlayer() + direction;
-    // TileMap* tileMap = Game::GetInstance().GetState().tilemap;
-    // int tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4)); //+ associated.box.w/2
-    // int tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4)); //+ associated.box.h
-    // while (tileMap->At(tileX, tileY) != 29)
-    // {
-    //     angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
-    //     distance = ((float)(rand()%100));
-    //     Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
-    //     spawnPosition = Character::GetPlayer() + direction;
-    //     tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4));
-    //     tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4));
-    // }
+    TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    int tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*2)); //+ associated.box.w/2
+    int tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*2)); //+ associated.box.h
+    while (tileMap->At(tileX, tileY) != 29)
+    {
+        angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
+        distance = ((float)(rand()%400));
+        Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
+        spawnPosition = Character::GetPlayer() + direction;
+        tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4));
+        tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4));
+    }
     
 
     if (spawnPosition.x > 1200)

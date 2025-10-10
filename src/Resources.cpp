@@ -2,10 +2,14 @@
 #include <SDL2/SDL_image.h>
 #include <iostream>
 
+
 // inicializar as tabelas
 std::unordered_map<std::string, SDL_Texture*> Resources::imageTable;
 std::unordered_map<std::string, Mix_Music*> Resources::musicTable;
 std::unordered_map<std::string, Mix_Chunk*> Resources::soundTable;
+std::unordered_map<std::string, TTF_Font*> Resources::fontTable;
+
+
 
 SDL_Texture* Resources::GetImage(const char* file) {
     auto it = imageTable.find(file);
@@ -88,4 +92,33 @@ void Resources::ClearAll() {
     ClearImages();
     ClearMusics();
     ClearSounds();
+    ClearFonts();
+}
+
+SDL_Color Resources::GetColor(Uint8 r, Uint8 g, Uint8 b, Uint8 a) {
+    return SDL_Color{r, g, b, a};
+}
+
+
+TTF_Font* Resources::GetFont(const std::string& file, int ptsize) {
+    std::string key = file + std::to_string(ptsize);
+    auto it = fontTable.find(key);
+    if (it != fontTable.end()) {
+        return it->second;
+    }
+
+    TTF_Font* font = TTF_OpenFont(file.c_str(), ptsize);
+    if (!font) {
+        std::cerr << "Erro ao carregar fonte: " << file << " - " << TTF_GetError() << std::endl;
+        return nullptr;
+    }
+    fontTable[key] = font;
+    return font;
+}
+
+void Resources::ClearFonts() {
+    for (auto& pair : fontTable) {
+        TTF_CloseFont(pair.second);
+    }
+    fontTable.clear();
 }
