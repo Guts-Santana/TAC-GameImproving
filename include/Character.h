@@ -40,6 +40,7 @@ class Character : public Component {
         Timer cdTimer;
         int damage;
         int maxHealth;
+        float resistence;
 
         Vec2 knockback;
         Timer knockbackTimer;
@@ -75,9 +76,11 @@ class Character : public Component {
         void SetSpeed(float multiplier);
         void SetLife(float multiplier);
         void SetDamage(float multiplier);
+        void SetResistence(float multiplier);
 
         int GetUserDamage(){return damage;}
-        float GetUserSpeed(){return linearSpeed;}
+        int GetUserSpeed(){return (int)linearSpeed;}
+        int GetUserResistence(){return (int)(100*resistence);}
 
 };
 

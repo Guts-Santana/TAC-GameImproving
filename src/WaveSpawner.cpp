@@ -107,7 +107,7 @@ void WaveSpawner::CreateWave() {
         
 
 
-        waves.emplace_back(i,i, special, i, 3.0);
+        waves.emplace_back(0,0, 0, 0, 3.0);
 
     }
     

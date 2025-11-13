@@ -15,6 +15,7 @@
 #include "TileMap.h"
 #include "State.h"
 #include "Tombstone.h"
+#include "cstdlib"
 
 #include <memory>
 
@@ -45,6 +46,7 @@ class StageState: public State {
         bool IsColliding(Rect&, Rect&);
         Vec2 SpawnPosition();
         void SpawnTombstones(int quantity);
+        void SpawnChests(int quantity);
 };
 
 #endif

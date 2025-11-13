@@ -12,6 +12,7 @@
 #include "TileMap.h"
 #include "Skeleton.h"
 #include "Tombstone.h"
+#include "Chest.h"
 #include <SDL2/SDL.h>
 
 
@@ -21,6 +22,7 @@ Character::Character(GameObject& associated, const char* sprite, int hp, float s
     if (player==nullptr)
         player=this;
     cooldown = 0;
+    resistence = 0;
     linearSpeed = speed; // Velocidade linear do personagem
     Animator* anim = new Animator(associated);
     anim->AddAnimation("walking_left", Animation(0,5, 0.2,SDL_FLIP_HORIZONTAL));
@@ -38,6 +40,7 @@ Character::Character(GameObject& associated, const char* sprite, int hp, float s
     hitSound = new Sound("Resources/audio/Hit1.wav");
     deathSound = new Sound("Resources/audio/Dead.wav");
     
+    maxHealth = hp;
 
 }
 
@@ -58,8 +61,7 @@ void Character::Start(){
     Game::GetInstance().GetState().AddObject(gunObject);
     
     gun = Game::GetInstance().GetState().GetObjectPrt(gunObject);
-    maxHealth = hp;
-
+    
 }
 
 void Character::Update(float dt) {
@@ -226,6 +228,31 @@ void Character::NotifyCollision(GameObject& other){
             deathTimer.Restart();
         }
     }
+    else if (other.GetComponent("Chest"))
+    {
+        Chest* chest_ptr = dynamic_cast<Chest*>(other.GetComponent("Chest"));
+        int type = chest_ptr->Type();
+        
+        switch (type)
+        {
+        case 1:
+            SetLife(1.15);
+            break;
+        case 2:
+            SetDamage(1.15);
+            break;        
+        case 3:
+        SetSpeed(1.15);
+            break;        
+        case 4:
+            SetResistence(0.10);
+            break;
+        default:
+            SetLife(1.15);
+            break;
+        }
+    }
+    
 }
 
 int Character::GetLife(){
@@ -233,7 +260,7 @@ int Character::GetLife(){
 }
 
 void Character::Damage(int damage){
-    hp-=damage;
+    hp-=(int)((float)damage*(1-resistence));
 }
 
 Vec2 Character::GetPlayer(){
@@ -327,11 +354,19 @@ void Character::Move(float dt){
 }
 
 void Character::SetSpeed(float multiplier){
-    speed = speed * multiplier;
+    linearSpeed = linearSpeed * multiplier;
 }
 void Character::SetLife(float multiplier){
+    hp+=  maxHealth * (multiplier-1);
     maxHealth = maxHealth * multiplier;
+    
 }
 void Character::SetDamage(float multiplier){
     damage = damage * multiplier;
+}
+
+void Character::SetResistence(float multiplier){
+    
+    if (resistence>=0.5) return;
+    resistence = resistence + multiplier;
 }

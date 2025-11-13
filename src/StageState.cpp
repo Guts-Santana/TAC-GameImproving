@@ -13,6 +13,7 @@
 #include "Text.h"
 #include "Resources.h"
 #include "Skeleton.h"
+#include "Chest.h"
 #include <iostream>
 
 StageState::StageState(const char* character): music("Resources/audio/BGM.wav") {
@@ -71,12 +72,20 @@ StageState::StageState(const char* character): music("Resources/audio/BGM.wav") 
     AddObject(textDamageObject);
 
     GameObject* textSpeedObject = new GameObject();
-    textSpeedObject->box = Rect(10, 90, 150, 50);
+    textSpeedObject->box = Rect(10, 90, 170, 50);
 
-    Text* textSpeedSprite = new Text(*textSpeedObject, "dano", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+    Text* textSpeedSprite = new Text(*textSpeedObject, "Speed", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
         "Speed: " + std::to_string(Character::player->GetUserSpeed()));
     textSpeedObject->AddComponent(textSpeedSprite);
     AddObject(textSpeedObject);
+
+    GameObject* textResistenceObject = new GameObject();
+    textResistenceObject->box = Rect(10, 130, 250, 50);
+
+    Text* textResistenceSprite = new Text(*textResistenceObject, "resistence", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+        "Resistence: " + std::to_string(Character::player->GetUserResistence()));
+    textResistenceObject->AddComponent(textResistenceSprite);
+    AddObject(textResistenceObject);
 
 }
 
@@ -94,8 +103,17 @@ void StageState::Update(float dt){
             WaveSpawner* waveSpawner = dynamic_cast<WaveSpawner*>(objectArray[i]->GetComponent("WaveSpawner"));
                 //std::cout << waveSpawner->AllWavesCompleted() << Zombie::GetQuantity() << AIController::npcCounter<< '\n';
             if (waveSpawner->AllWavesCompleted() && Zombie::GetQuantity() == 0 && AIController::npcCounter==0 && Skeleton::GetQuantity()==0){
-                tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
-
+                if (!Chest::Spawned())
+                {
+                    Chest::SetSpawned();
+                    SpawnChests(NextLevel::level);
+                }
+                
+                if (Chest::GetQuantity() == 0)
+                {
+                    tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
+                }
+                
             }      
         }
         if(objectArray[i]->GetComponent("Text")){
@@ -106,10 +124,14 @@ void StageState::Update(float dt){
                 text->SetText("dano: " + std::to_string(Character::player->GetUserDamage()));
             else if(strcmp(text->id, "speed") == 0)
                 text->SetText("Speed: " + std::to_string(Character::player->GetUserSpeed()));
+            else if(strcmp(text->id, "resistence") == 0)
+                text->SetText("Resistence: " + std::to_string(Character::player->GetUserResistence()));
         }
     }
 
     if (Character::player->GetNextMap()){
+        Chest::Reset();
+        SpawnTombstones(NextLevel::level);
         std::cout << "Olá, próxima fase";
         for (size_t i = 0; i < objectArray.size(); i++) {
             if(objectArray[i]->GetComponent("WaveSpawner")){
@@ -314,14 +336,27 @@ Vec2 StageState::SpawnPosition(){
 
 
 void StageState::SpawnTombstones(int quantity){
-    //for (size_t i = 0; i < quantity; i++)
-    //{
+    for (size_t i = 0; i < quantity; i++)
+    {
         Vec2 spawn = SpawnPosition();
         for (size_t j = 0; j < 4; j++)
         {
             Tombstones(spawn.x + 70*j, spawn.y);
             std::cerr << "Tombstone spawned at: " << spawn.x + 30*j << ", " << spawn.y << std::endl;
         }
-        
-   // }
+   }
+}
+
+void StageState::SpawnChests(int quantity){
+
+    for (size_t i = 0; i < quantity; i++)
+    {
+        int type = rand()%4+1;
+        Vec2 spawn = SpawnPosition();
+        GameObject* chestObjects = new GameObject();
+        chestObjects->box = Rect(spawn.x, spawn.y, 150, 150);
+        Chest* chestsSprite = new Chest(*chestObjects, type);
+        chestObjects->AddComponent(chestsSprite);
+        AddObject(chestObjects);
+    }
 }
