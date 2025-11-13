@@ -10,12 +10,14 @@
 #include "Collider.h"
 #include "AIController.h"
 #include "TileMap.h"
+#include "Skeleton.h"
+#include "Tombstone.h"
 #include <SDL2/SDL.h>
 
 
 Character* Character::player = nullptr;
-Character::Character(GameObject& associated, const char* sprite, int hp, float speed)
-    : Component(associated), speed(0, 0), hp(hp), nextMap(false) {
+Character::Character(GameObject& associated, const char* sprite, int hp, float speed, int damage)
+    : Component(associated), speed(0, 0), hp(hp), nextMap(false), damage(damage) {
     if (player==nullptr)
         player=this;
     cooldown = 0;
@@ -51,11 +53,12 @@ void Character::Start(){
     GameObject* gunObject = new GameObject();
     gunObject->box = Rect(0, 0, 64, 32);
 
-    Gun* gunSprite = new Gun(*gunObject, Game::GetInstance().GetState().GetObjectPrt(&associated));
+    Gun* gunSprite = new Gun(*gunObject, Game::GetInstance().GetState().GetObjectPrt(&associated), damage);
     gunObject->AddComponent(gunSprite);
     Game::GetInstance().GetState().AddObject(gunObject);
     
     gun = Game::GetInstance().GetState().GetObjectPrt(gunObject);
+    maxHealth = hp;
 
 }
 
@@ -81,7 +84,7 @@ void Character::Update(float dt) {
                 character_ptr->Start();
                 Camera::Follow(&associated);
                 anim->SetAnimation("idle");
-                hp = 100;
+                hp = maxHealth;
                 cooldown = 2;
                 cdTimer.Restart();
             }
@@ -156,20 +159,36 @@ void Character::NotifyCollision(GameObject& other){
     cooldown = 0.5f;
     cdTimer.Restart();
 
-    if (other.GetComponent("Zombie") || other.GetComponent("Bullet")) {
+    if (other.GetComponent("Zombie") || other.GetComponent("Bullet") || other.GetComponent("Skeleton") || other.GetComponent("Tombstone")) {
         if (hp <= 0)
         {
             return;
         }
         Zombie* zombie_ptr = dynamic_cast<Zombie*>(other.GetComponent("Zombie"));
         Bullet* bullet_ptr = dynamic_cast<Bullet*>(other.GetComponent("Bullet"));
+        Skeleton* skeleton_ptr = dynamic_cast<Skeleton*>(other.GetComponent("Skeleton"));
+        Tombstone* tombstone_ptr = dynamic_cast<Tombstone*>(other.GetComponent("Tombstone"));
+        
         Character* character_ptr = dynamic_cast<Character*>(associated.GetComponent("Character"));
-        if(zombie_ptr != nullptr && character_ptr == Character::player) {
-            Damage(zombie_ptr->InflictsDamage());
-            ApplyKnockback(zombie_ptr->GetAssociated().box.Center());
+        if((zombie_ptr != nullptr || skeleton_ptr != nullptr || tombstone_ptr != nullptr) && character_ptr == Character::player) {
+            if (zombie_ptr)
+            {
+                Damage(zombie_ptr->InflictsDamage());
+                ApplyKnockback(zombie_ptr->GetAssociated().box.Center());
+            }
+            else if (skeleton_ptr)
+            {
+                Damage(skeleton_ptr->InflictsDamage());
+                ApplyKnockback(skeleton_ptr->GetAssociated().box.Center());
+            }
+            else if (tombstone_ptr)
+            {
+                Damage(tombstone_ptr->InflictsDamage());
+            }
+            
             hitSound->Play();
         }
-        else if (zombie_ptr != nullptr && character_ptr != Character::player) {
+        else if ((zombie_ptr != nullptr || skeleton_ptr != nullptr) && character_ptr != Character::player) {
         }
         else{
             if (bullet_ptr->targetsPlayer){
@@ -229,6 +248,8 @@ void Character::ApplyKnockback(Vec2 source) {
 }
 
 bool Character::GetNextMap(){
+    if (nextMap)
+        hp = maxHealth;
     return nextMap;
 }
 
@@ -302,4 +323,15 @@ void Character::Move(float dt){
         }
         if(canMoveY) associated.box.y = newY;
     }
+
+}
+
+void Character::SetSpeed(float multiplier){
+    speed = speed * multiplier;
+}
+void Character::SetLife(float multiplier){
+    maxHealth = maxHealth * multiplier;
+}
+void Character::SetDamage(float multiplier){
+    damage = damage * multiplier;
 }

@@ -9,7 +9,7 @@
 #include "Character.h"
 
 int Zombie::zombieCount = 0;
-Zombie::Zombie(GameObject& associated, int hp, int damage): Component(associated), hitpoints(hp), hit(false), damage(damage){
+Zombie::Zombie(GameObject& associated, int hp, int damage, float speed): Component(associated), hitpoints(hp), hit(false), damage(damage), speed(speed) {
     Animator* anim = new Animator(associated);
     anim->AddAnimation("walking_left", Animation(0,3, 0.2, SDL_FLIP_HORIZONTAL));
     anim->AddAnimation("walking_right", Animation(0,3, 0.2));
@@ -69,7 +69,7 @@ void Zombie::Update(float dt)  {
     }
 
      if (Character::player != nullptr && hitpoints > 0 && Character::player->GetLife() > 0) {
-        Move(dt, 100.0);
+        Move(dt);
             Vec2 playerPos = Character::GetPlayer();
         Vec2 zombiePos = associated.box.Center();
 
@@ -129,7 +129,7 @@ void Zombie::ApplyKnockback(Vec2 source) {
 }
 
 
-void Zombie::Move(float dt, float speed){
+void Zombie::Move(float dt){
     TileMap* tileMap = Game::GetInstance().GetState().tilemap;
     if(!tileMap) return;
 

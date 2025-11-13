@@ -15,7 +15,7 @@
 
 class Gun : public Component {
     public:
-        Gun(GameObject& associated, std::weak_ptr<GameObject> character);
+        Gun(GameObject& associated, std::weak_ptr<GameObject> character, int damage);
         Gun(GameObject& associated);
         ~Gun(){};
 

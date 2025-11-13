@@ -14,6 +14,7 @@
    bool LoadAssets();
    void Update(float dt);
    void Render();
+   Vec2 SpawnPosition(){};
 
    void Start();
    void Pause();

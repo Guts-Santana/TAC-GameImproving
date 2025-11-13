@@ -10,18 +10,18 @@ void PlayerController::Update(float dt){
     InputManager& input = InputManager::GetInstance();
     float offset = 1.0f;
     Vec2 center = Vec2(0,0);
-    if (input.IsKeyDown(SDLK_w)) {
+    if (input.IsKeyDown(SDLK_w) || input.IsKeyDown(SDLK_UP)) {
         center.y -= offset;
 
     }
-    if (input.IsKeyDown(SDLK_s)) {
+    if (input.IsKeyDown(SDLK_s) || input.IsKeyDown(SDLK_DOWN)) {
         center.y += offset;
     }
-    if (input.IsKeyDown(SDLK_a)) {
+    if (input.IsKeyDown(SDLK_a) || input.IsKeyDown(SDLK_LEFT)) {
         center.x -= offset;
 
     }
-    if (input.IsKeyDown(SDLK_d)) {
+    if (input.IsKeyDown(SDLK_d) || input.IsKeyDown(SDLK_RIGHT)) {
         center.x += offset;
     }
 

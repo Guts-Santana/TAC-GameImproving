@@ -18,7 +18,7 @@ public:
         SHADED,
         BLENDED
     };
-    Text(GameObject& associated, std::string fontFile, int fontSize, TextStyle style, SDL_Color color, std::string text);
+    Text(GameObject& associated, const char* id, std::string fontFile, int fontSize, TextStyle style, SDL_Color color, std::string text);
     ~Text();
     void Update(float dt);
     void Render();
@@ -31,6 +31,7 @@ public:
     void SetFontFile(std::string fontFile);
     void SetFontSize(int fontSize);
     void Start();
+    const char* id;
 
     private:
     void RemakeTexture();

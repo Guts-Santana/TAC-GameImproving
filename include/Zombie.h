@@ -22,9 +22,10 @@ class Zombie : public Component {
         Timer knockbackTimer;
         const float knockbackDuration = 0.2f;
         const float knockbackForce = 10.0f;
+        float speed;
 
     public:
-        Zombie(GameObject& associated, int hp, int damage=20);
+        Zombie(GameObject& associated, int hp, int damage, float speed);
         void Update(float dt) override;
         void Render() override;
         bool Is(const char* type) const override;
@@ -35,7 +36,7 @@ class Zombie : public Component {
         static int GetQuantity();
         GameObject& GetAssociated() {return associated;}
         void ApplyKnockback(Vec2 source);
-        void Move(float dt, float speed);
+        void Move(float dt);
 
 };
 

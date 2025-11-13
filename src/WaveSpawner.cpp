@@ -4,11 +4,12 @@
 #include "Game.h"
 #include "AIController.h"
 #include "NextLevel.h"
+#include "Skeleton.h"
 
-Wave::Wave(int zombies, int specialZombie, int npc, float cooldown): zombies(zombies), specialZombie(specialZombie), npc(npc), cooldown(cooldown){}
+Wave::Wave(int zombies, int specialZombie, int npc, int skeletons, float cooldown): zombies(zombies), specialZombie(specialZombie), npc(npc), skeletons(skeletons), cooldown(cooldown){}
 
 WaveSpawner::WaveSpawner(GameObject& associated): Component(associated),
-zombieCounter(0), specialZombieCounter(0), npcCounter(0), zombieCooldownTimer(Timer()), currentWave(0){
+zombieCounter(0), specialZombieCounter(0), npcCounter(0), skeletonCounter(0), zombieCooldownTimer(Timer()), currentWave(0){
 
     CreateWave();
 
@@ -31,7 +32,7 @@ void WaveSpawner::Update(float dt){
         Vec2 spawn = SpawnPosition();
         GameObject* zombieObject = new GameObject();
         zombieObject->box = Rect(spawn.x,spawn.y , 100, 100);
-        Zombie* zombieSprite = new Zombie(*zombieObject, 100);
+        Zombie* zombieSprite = new Zombie(*zombieObject, 100, 20, 50);
         zombieObject->AddComponent(zombieSprite);
         Game::GetInstance().GetState().AddObject(zombieObject);
 
@@ -39,12 +40,25 @@ void WaveSpawner::Update(float dt){
         zombieCooldownTimer.Restart();
     }
 
-    else if (npcCounter<waves[currentWave].npc && zombieCooldownTimer.Get() >= waves[currentWave].cooldown){
+    else if (skeletonCounter<waves[currentWave].skeletons && zombieCooldownTimer.Get() >= waves[currentWave].cooldown){
 
         Vec2 spawn = SpawnPosition();
+        GameObject* skeletonObject = new GameObject();
+        skeletonObject->box = Rect(spawn.x,spawn.y , 100, 100);
+        Skeleton* skeletonSprite = new Skeleton(*skeletonObject, 30, 50, 200, 2, true);
+        skeletonObject->AddComponent(skeletonSprite);
+        Game::GetInstance().GetState().AddObject(skeletonObject);
+
+        skeletonCounter++;
+        zombieCooldownTimer.Restart();
+    }
+
+    else if (npcCounter<waves[currentWave].npc && zombieCooldownTimer.Get() >= waves[currentWave].cooldown){
+
+        Vec2 spawn = Game::GetInstance().GetState().SpawnPosition();
         GameObject* npcObject = new GameObject();
         npcObject->box = Rect(spawn.x,spawn.y , 100, 100);
-        Character* npc = new Character(*npcObject, "Resources/img/NPC.png", 100, 100);
+        Character* npc = new Character(*npcObject, "Resources/img/NPC.png", 100, 100, 25);
         npcObject->AddComponent(npc);
         npcObject->AddComponent(new AIController(*npcObject));
         Game::GetInstance().GetState().AddObject(npcObject);
@@ -60,6 +74,7 @@ void WaveSpawner::Update(float dt){
             zombieCounter = 0;
             specialZombieCounter = 0;
             npcCounter = 0;
+            skeletonCounter = 0;
             currentWave++;
             zombieCooldownTimer.Restart();
         }
@@ -92,7 +107,7 @@ void WaveSpawner::CreateWave() {
         
 
 
-        waves.emplace_back(3*i-(int)0.6*i*special,(int)(0.6*i), special, i);
+        waves.emplace_back(i,i, special, i, 3.0);
 
     }
     
@@ -131,7 +146,7 @@ Vec2 WaveSpawner::SpawnPosition(){
 }
 
 bool WaveSpawner::AllWavesCompleted() const {
-    if (currentWave >= (int)waves.size()-1 && npcCounter == waves[currentWave].npc && zombieCounter == waves[currentWave].zombies && specialZombieCounter == waves[currentWave].specialZombie) {
+    if (currentWave >= (int)waves.size()-1 && npcCounter == waves[currentWave].npc && zombieCounter == waves[currentWave].zombies && skeletonCounter==waves[currentWave].skeletons && specialZombieCounter == waves[currentWave].specialZombie) {
         return true;
     }
     return false;

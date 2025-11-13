@@ -14,6 +14,7 @@
 #include "Zombie.h"
 #include "TileMap.h"
 #include "State.h"
+#include "Tombstone.h"
 
 #include <memory>
 
@@ -22,13 +23,14 @@ class StageState: public State {
         Music music;
  
     public:
-        StageState();
+        StageState(const char* character);
         void Update(float);
         void Render();
         int GetTileAt(int x, int y, int z = 0);
 
         ~StageState();
         void EspecialZombie(int, int);
+        void Tombstones(int, int);
 
         void Start();
         std::weak_ptr<GameObject> AddObject(GameObject* go);
@@ -39,7 +41,10 @@ class StageState: public State {
         void Resume();
         bool PopRequest();
 
+
         bool IsColliding(Rect&, Rect&);
+        Vec2 SpawnPosition();
+        void SpawnTombstones(int quantity);
 };
 
 #endif

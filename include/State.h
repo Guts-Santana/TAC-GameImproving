@@ -45,6 +45,7 @@ class State {
         bool PopRequest(){return popRequested;};
 
         bool virtual IsColliding(Rect&, Rect&);
+        Vec2 virtual SpawnPosition(){};
         TileMap* tilemap;
 };
 

@@ -9,10 +9,11 @@
 
 class Wave{
     public:
-        Wave(int, int, int, float);
+        Wave(int, int, int, int, float);
         int zombies;
         int specialZombie;
         int npc;
+        int skeletons;
         float cooldown;
 };
 
@@ -21,6 +22,7 @@ class WaveSpawner: public Component{
         int zombieCounter;
         int specialZombieCounter;
         int npcCounter;
+        int skeletonCounter;
         std::vector<Wave> waves;
         Timer zombieCooldownTimer;
         int currentWave;

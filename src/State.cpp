@@ -38,16 +38,6 @@ void State::Update(float dt){
         quitRequested = true;
     }
 
-    if (input.KeyPress(SDLK_SPACE)) {
-        int mouseX = input.GetMouseX() + (int)Camera::pos.x;
-        int mouseY = input.GetMouseY() + (int)Camera::pos.y;
-        GameObject* zombieObject = new GameObject();
-        zombieObject->box = Rect(mouseX, mouseY, 100, 100);
-        Zombie* zombieSprite = new Zombie(*zombieObject, 100);
-        zombieObject->AddComponent(zombieSprite);
-        AddObject(zombieObject);
-    }
-
     for (size_t i = 0; i < objectArray.size(); i++) {
         objectArray[i]->Update(dt); // Chama o método Update de cada GameObject
     }
@@ -154,7 +144,7 @@ void State::EspecialZombie(int x, int y) {
 
     GameObject* zombieObject = new GameObject();
     zombieObject->box = Rect(x, y, 300, 300);
-    Zombie* zombieSprite = new Zombie(*zombieObject, 300);
+    Zombie* zombieSprite = new Zombie(*zombieObject, 300, 40, 0);
     zombieObject->AddComponent(zombieSprite);
     AddObject(zombieObject);
 }

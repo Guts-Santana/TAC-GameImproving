@@ -38,6 +38,8 @@ class Character : public Component {
         Sound* deathSound;
         float cooldown;
         Timer cdTimer;
+        int damage;
+        int maxHealth;
 
         Vec2 knockback;
         Timer knockbackTimer;
@@ -47,7 +49,7 @@ class Character : public Component {
         bool nextMap;
 
     public:
-        Character(GameObject& associated, const char* sprite, int hp, float speed);
+        Character(GameObject& associated, const char* sprite, int hp, float speed, int damage);
         ~Character();
 
         void Update(float dt) override;
@@ -69,6 +71,14 @@ class Character : public Component {
         bool GetNextMap();
         void SetNextMap();
         void Move(float dt);
+
+        void SetSpeed(float multiplier);
+        void SetLife(float multiplier);
+        void SetDamage(float multiplier);
+
+        int GetUserDamage(){return damage;}
+        float GetUserSpeed(){return linearSpeed;}
+
 };
 
 

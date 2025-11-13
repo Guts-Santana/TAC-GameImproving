@@ -12,9 +12,10 @@
 #include "NextLevel.h"
 #include "Text.h"
 #include "Resources.h"
+#include "Skeleton.h"
 #include <iostream>
 
-StageState::StageState(): music("Resources/audio/BGM.wav") {
+StageState::StageState(const char* character): music("Resources/audio/BGM.wav") {
     TileSet* tileSet = new TileSet(64, 64, "Resources/img/DTileset.png");
 
     //BackGround
@@ -39,8 +40,8 @@ StageState::StageState(): music("Resources/audio/BGM.wav") {
     music.Play(-1);
 
     GameObject* characterObject = new GameObject();
-    characterObject->box = Rect(400, 400, 100, 100);
-    Character* characterSprite = new Character(*characterObject, "Resources/img/Player.png", 100, 400);
+    characterObject->box = Rect(600, 600, 100, 100);
+    Character* characterSprite = new Character(*characterObject, character, 100, 400, 25);
     characterObject->AddComponent(characterSprite);
     PlayerController* playerControllerObj = new PlayerController(*characterObject);
     characterObject->AddComponent(playerControllerObj);
@@ -53,18 +54,34 @@ StageState::StageState(): music("Resources/audio/BGM.wav") {
     waveObject->AddComponent(waveSpawner);
     AddObject(waveObject);
 
-    GameObject* textObject = new GameObject();
-    textObject->box = Rect(10, 10, 150, 50);
+    GameObject* textLifeObject = new GameObject();
+    textLifeObject->box = Rect(10, 10, 150, 50);
 
-    Text* textSprite = new Text(*textObject, "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,50,50),
+    Text* textLifeSprite = new Text(*textLifeObject, "vida", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,50,50),
         "Vida: " + std::to_string(Character::player->GetLife()));
-    textObject->AddComponent(textSprite);
+    textLifeObject->AddComponent(textLifeSprite);
+    AddObject(textLifeObject);
 
-    AddObject(textObject);
+    GameObject* textDamageObject = new GameObject();
+    textDamageObject->box = Rect(10, 50, 150, 50);
+
+    Text* textDamageSprite = new Text(*textDamageObject, "dano", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+        "Dano: " + std::to_string(Character::player->GetUserDamage()));
+    textDamageObject->AddComponent(textDamageSprite);
+    AddObject(textDamageObject);
+
+    GameObject* textSpeedObject = new GameObject();
+    textSpeedObject->box = Rect(10, 90, 150, 50);
+
+    Text* textSpeedSprite = new Text(*textSpeedObject, "dano", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+        "Speed: " + std::to_string(Character::player->GetUserSpeed()));
+    textSpeedObject->AddComponent(textSpeedSprite);
+    AddObject(textSpeedObject);
+
 }
 
 bool StageState::LoadAssets(){
-
+    SpawnTombstones(1);
 }
 
 void StageState::Update(float dt){
@@ -76,14 +93,19 @@ void StageState::Update(float dt){
         if(objectArray[i]->GetComponent("WaveSpawner")){
             WaveSpawner* waveSpawner = dynamic_cast<WaveSpawner*>(objectArray[i]->GetComponent("WaveSpawner"));
                 //std::cout << waveSpawner->AllWavesCompleted() << Zombie::GetQuantity() << AIController::npcCounter<< '\n';
-            if (waveSpawner->AllWavesCompleted() && Zombie::GetQuantity() == 0 && AIController::npcCounter==0){
+            if (waveSpawner->AllWavesCompleted() && Zombie::GetQuantity() == 0 && AIController::npcCounter==0 && Skeleton::GetQuantity()==0){
                 tilemap->ChangeMap("Resources/map/dungeon_aberta.txt");
 
             }      
         }
         if(objectArray[i]->GetComponent("Text")){
             Text* text = dynamic_cast<Text*>(objectArray[i]->GetComponent("Text"));
-            text->SetText("Vida: " + std::to_string(Character::player->GetLife()));
+            if(strcmp(text->id, "vida") == 0)
+                text->SetText("Vida: " + std::to_string(Character::player->GetLife()));
+            else if(strcmp(text->id, "dano") == 0)
+                text->SetText("dano: " + std::to_string(Character::player->GetUserDamage()));
+            else if(strcmp(text->id, "speed") == 0)
+                text->SetText("Speed: " + std::to_string(Character::player->GetUserSpeed()));
         }
     }
 
@@ -108,16 +130,6 @@ void StageState::Update(float dt){
     }
     if (input.QuitRequested()) {
         quitRequested = true;
-    }
-
-    if (input.KeyPress(SDLK_SPACE)) {
-        int mouseX = input.GetMouseX() + (int)Camera::pos.x;
-        int mouseY = input.GetMouseY() + (int)Camera::pos.y;
-        GameObject* zombieObject = new GameObject();
-        zombieObject->box = Rect(mouseX, mouseY, 100, 100);
-        Zombie* zombieSprite = new Zombie(*zombieObject, 100);
-        zombieObject->AddComponent(zombieSprite);
-        AddObject(zombieObject);
     }
 
     for (size_t i = 0; i < objectArray.size(); i++) {
@@ -233,10 +245,9 @@ std::weak_ptr<GameObject> StageState::GetObjectPrt(GameObject* go) {
 
 
 void StageState::EspecialZombie(int x, int y) {
-
     GameObject* zombieObject = new GameObject();
     zombieObject->box = Rect(x, y, 300, 300);
-    Zombie* zombieSprite = new Zombie(*zombieObject, 300);
+    Skeleton* zombieSprite = new Skeleton(*zombieObject, 300, 40, 10, 3, false);
     zombieObject->AddComponent(zombieSprite);
     AddObject(zombieObject);
 }
@@ -259,4 +270,58 @@ void StageState::Pause(){
 }
 
 void StageState::Resume(){
+}
+
+
+void StageState::Tombstones(int x, int y) {
+    GameObject* tombstonesObject = new GameObject();
+    tombstonesObject->box = Rect(x, y, 70, 70);
+    Tombstone* tombstonesSprite = new Tombstone(*tombstonesObject, 10, 10);
+    tombstonesObject->AddComponent(tombstonesSprite);
+    AddObject(tombstonesObject);
+}
+
+Vec2 StageState::SpawnPosition(){
+    float angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
+    float distance = ((float)(rand()%100)+400.0);
+
+    Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
+    Vec2 spawnPosition = Character::GetPlayer() + direction;
+    TileMap* tileMap = Game::GetInstance().GetState().tilemap;
+    int tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*2)); //+ associated.box.w/2
+    int tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*2)); //+ associated.box.h
+    while (tileMap->At(tileX, tileY) != 29)
+    {
+        angle = ((float)rand() / RAND_MAX) * 2 * M_PI;
+        distance = ((float)(rand()%400));
+        Vec2 direction(std::cos(angle) * distance, std::sin(angle) * distance);
+        spawnPosition = Character::GetPlayer() + direction;
+        tileX = (int)(spawnPosition.x / (tileMap->GetTileSetWidth()*4));
+        tileY = (int)(spawnPosition.y / (tileMap->GetTileSetHeight()*4));
+    }
+    
+
+    if (spawnPosition.x > 1200)
+        spawnPosition.x -= 1200;
+    else if (spawnPosition.x < 50)
+        spawnPosition.x+=1000;
+    if (spawnPosition.y > 1200)
+        spawnPosition.y -= 1200;
+    else if (spawnPosition.y < 50)
+        spawnPosition.y+=1000;
+    return spawnPosition;
+}
+
+
+void StageState::SpawnTombstones(int quantity){
+    //for (size_t i = 0; i < quantity; i++)
+    //{
+        Vec2 spawn = SpawnPosition();
+        for (size_t j = 0; j < 4; j++)
+        {
+            Tombstones(spawn.x + 70*j, spawn.y);
+            std::cerr << "Tombstone spawned at: " << spawn.x + 30*j << ", " << spawn.y << std::endl;
+        }
+        
+   // }
 }

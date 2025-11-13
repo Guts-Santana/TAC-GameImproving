@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character):
+Gun::Gun(GameObject& associated, std::weak_ptr<GameObject> character, int damage):
 Component(associated), character(character){
     Animator* anim = new Animator(associated);
     anim->AddAnimation("reloading_invertido", Animation(1,5, 0.2,SDL_FLIP_VERTICAL));
@@ -20,7 +20,7 @@ Component(associated), character(character){
     shotSound = new Sound("Resources/audio/Range.wav");
     reloadSound = new Sound("Resources/audio/PumpAction.mp3");
 
-    Damage=35;
+    Damage=damage;
 }
 
 void Gun::Update(float dt) {

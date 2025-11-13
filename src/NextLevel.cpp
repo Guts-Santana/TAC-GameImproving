@@ -19,7 +19,7 @@ NextLevel::NextLevel(){
     GameObject* textObject = new GameObject();
     textObject->box = Rect(375, 425, 500, 50);
 
-    Text* textSprite = new Text(*textObject, "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
+    Text* textSprite = new Text(*textObject, "next", "Resources/font/neodgm.ttf", 32, Text::TextStyle::BLENDED, Resources::GetColor(255,255,255),
         "Level " +  std::to_string(level) + " Complete");
     textObject->AddComponent(textSprite);
 

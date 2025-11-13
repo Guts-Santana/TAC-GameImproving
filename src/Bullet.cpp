@@ -45,7 +45,7 @@ int Bullet::InflictsDamage() {
 }
 
 void Bullet::NotifyCollision(GameObject& other){
-    if (other.GetComponent("Zombie") || other.GetComponent("Character")) {
+    if (other.GetComponent("Zombie") || other.GetComponent("Character") || other.GetComponent("Skeleton")) {
         Character* character_ptr = dynamic_cast<Character*>(other.GetComponent("Character"));
         if (character_ptr != nullptr){
             if(character_ptr == Character::player && targetsPlayer) {

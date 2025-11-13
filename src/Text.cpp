@@ -3,8 +3,8 @@
 #include "Resources.h"
 #include "Camera.h"
 
-Text::Text(GameObject& associated, std::string fontFile, int fontSize, TextStyle style, SDL_Color color, std::string text): 
-    Component(associated), fontFile(fontFile), fontSize(fontSize), style(style), text(text), color(color), texture(nullptr)
+Text::Text(GameObject& associated, const char* id, std::string fontFile, int fontSize, TextStyle style, SDL_Color color, std::string text): 
+    Component(associated), id(id), fontFile(fontFile), fontSize(fontSize), style(style), text(text), color(color), texture(nullptr)
 {
     RemakeTexture();
 }
